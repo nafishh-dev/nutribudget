@@ -1,0 +1,231 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Lock, Mail, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+export default function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    daily_calorie_target: 2000,
+    daily_protein_target: 150,
+    daily_budget_target: 50000,
+  });
+  const [errors, setErrors] = useState({});
+  const [generalError, setGeneralError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrors({});
+    setGeneralError('');
+    setSubmitting(true);
+
+    try {
+      await register({
+        ...form,
+        daily_calorie_target: Number(form.daily_calorie_target),
+        daily_protein_target: Number(form.daily_protein_target),
+        daily_budget_target: Number(form.daily_budget_target),
+      });
+      navigate('/', { replace: true });
+    } catch (err) {
+      const data = err.response?.data;
+      if (data?.errors) setErrors(data.errors);
+      setGeneralError(data?.message || 'Gagal mendaftar. Periksa kembali isian Anda.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f5f4f0] flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-[880px] grid grid-cols-1 md:grid-cols-12 border border-[#dad7ce] rounded-[6px] bg-white overflow-hidden">
+        {/* Left Editorial Context Pane */}
+        <div className="md:col-span-5 bg-[#efede7]/70 border-b md:border-b-0 md:border-r border-[#dad7ce] p-6 sm:p-8 flex flex-col justify-between gap-8">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-7 w-7 rounded-[4px] bg-[#141614] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
+                NB
+              </span>
+              <span className="font-semibold text-[15px] tracking-tight text-[#141614]">
+                NutriBudget
+              </span>
+            </div>
+
+            <h1 className="mt-8 text-2xl font-semibold tracking-tight text-[#141614] leading-snug">
+              Atur target nutrisi dan anggaran sejak hari pertama.
+            </h1>
+            <p className="mt-2.5 text-[13px] text-[#474c47] leading-relaxed">
+              Setiap catatan harian otomatis menyalin target Anda sebagai acuan historis yang
+              konsisten.
+            </p>
+          </div>
+
+          <dl className="border-t border-[#dad7ce] pt-4 space-y-2.5 text-xs">
+            <div className="flex items-center justify-between">
+              <dt className="text-[#6e746e]">Default Kalori</dt>
+              <dd className="font-mono-num font-semibold text-[#141614]">2.000 kkal</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-[#6e746e]">Default Protein</dt>
+              <dd className="font-mono-num font-semibold text-[#136f4a]">150 g</dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-[#6e746e]">Default Budget</dt>
+              <dd className="font-mono-num font-semibold text-[#141614]">Rp 50.000</dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Right Form Pane */}
+        <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+          <h2 className="text-base font-semibold text-[#141614]">Daftar akun baru</h2>
+          <p className="mt-1 text-[13px] text-[#474c47]">
+            Target awal dapat diubah kapan saja dari menu Target.
+          </p>
+
+          {generalError && (
+            <div
+              role="alert"
+              className="mt-4 px-3 py-2.5 rounded-[4px] bg-[#fef2f2] border border-[#fecaca] text-xs font-medium text-[#b91c1c]"
+            >
+              {generalError}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+            <div>
+              <label htmlFor="name" className="block text-xs font-medium text-[#141614] mb-1">
+                Nama Lengkap
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-[#6e746e] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="name"
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                  placeholder="Nama Anda"
+                  className="nb-input pl-9"
+                />
+              </div>
+              {errors.name && <p className="mt-1 text-xs text-[#b91c1c]">{errors.name[0]}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="email" className="block text-xs font-medium text-[#141614] mb-1">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#6e746e] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                  placeholder="nama@email.com"
+                  className="nb-input pl-9"
+                />
+              </div>
+              {errors.email && <p className="mt-1 text-xs text-[#b91c1c]">{errors.email[0]}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="password" className="block text-xs font-medium text-[#141614] mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#6e746e] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={form.password}
+                  onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
+                  placeholder="Minimal 6 karakter"
+                  className="nb-input pl-9"
+                />
+              </div>
+              {errors.password && (
+                <p className="mt-1 text-xs text-[#b91c1c]">{errors.password[0]}</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
+              <div>
+                <label htmlFor="reg-cal" className="block text-[11px] font-medium text-[#474c47] mb-1">
+                  Kalori (kkal)
+                </label>
+                <input
+                  id="reg-cal"
+                  type="number"
+                  min={500}
+                  max={10000}
+                  value={form.daily_calorie_target}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, daily_calorie_target: e.target.value }))
+                  }
+                  className="nb-input font-mono-num"
+                />
+              </div>
+              <div>
+                <label htmlFor="reg-pro" className="block text-[11px] font-medium text-[#474c47] mb-1">
+                  Protein (g)
+                </label>
+                <input
+                  id="reg-pro"
+                  type="number"
+                  min={10}
+                  max={1000}
+                  value={form.daily_protein_target}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, daily_protein_target: e.target.value }))
+                  }
+                  className="nb-input font-mono-num"
+                />
+              </div>
+              <div>
+                <label htmlFor="reg-bud" className="block text-[11px] font-medium text-[#474c47] mb-1">
+                  Budget (Rp)
+                </label>
+                <input
+                  id="reg-bud"
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={form.daily_budget_target}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, daily_budget_target: e.target.value }))
+                  }
+                  className="nb-input font-mono-num"
+                />
+              </div>
+            </div>
+
+            <button type="submit" disabled={submitting} className="w-full nb-btn-primary">
+              <span>{submitting ? 'Membuat akun...' : 'Buat Akun'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          <p className="mt-5 pt-4 border-t border-[#dad7ce] text-center text-xs text-[#474c47]">
+            Sudah punya akun?{' '}
+            <Link to="/login" className="font-semibold text-[#136f4a] hover:underline">
+              Masuk di sini
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
