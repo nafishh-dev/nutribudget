@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import {
   Bar,
   CartesianGrid,
@@ -99,10 +99,10 @@ export default function AnalyticsPage() {
       {/* Header & Period */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#141614]">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#09090B]">
             Analitik &amp; Progres Berat
           </h1>
-          <p className="text-xs text-[#6e746e] mt-0.5">
+          <p className="text-xs text-[#71717A] mt-0.5">
             Tren pengeluaran, asupan makro, dan perkembangan berat badan.
           </p>
         </div>
@@ -115,8 +115,8 @@ export default function AnalyticsPage() {
               onClick={() => setDays(opt.value)}
               className={`min-h-[38px] px-3.5 rounded-[4px] border text-xs font-medium transition-colors cursor-pointer ${
                 days === opt.value
-                  ? 'bg-[#141614] text-white border-[#141614]'
-                  : 'bg-white text-[#474c47] border-[#dad7ce] hover:bg-[#efede7]'
+                  ? 'bg-[#09090B] text-white border-[#09090B]'
+                  : 'bg-white text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
               }`}
             >
               {opt.label}
@@ -126,35 +126,35 @@ export default function AnalyticsPage() {
       </div>
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#fef2f2] border border-[#fecaca] text-xs font-medium text-[#b91c1c]">
+        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FEF2F2] border border-[#fecaca] text-xs font-medium text-[#DC2626]">
           {error}
         </div>
       )}
 
       {/* Summary KPI Strip */}
-      <div className="nb-panel grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[#dad7ce]">
+      <div className="nb-panel grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[#E4E4E7]">
         <div className="px-4 py-3">
-          <p className="text-xs text-[#474c47]">Total Pengeluaran ({days}h)</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#141614]">
+          <p className="text-xs text-[#52525B]">Total Pengeluaran ({days}h)</p>
+          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
             {formatRupiah(summary?.total_cost)}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-[#474c47]">Rata-rata Biaya / Hari</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#141614]">
+          <p className="text-xs text-[#52525B]">Rata-rata Biaya / Hari</p>
+          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
             {formatRupiah(summary?.avg_daily_cost)}
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-[#474c47]">Rata-rata Kalori / Hari</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#141614]">
+          <p className="text-xs text-[#52525B]">Rata-rata Kalori / Hari</p>
+          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
             {formatNumber(summary?.avg_daily_calories, 0)}{' '}
-            <span className="text-xs font-normal text-[#6e746e]">kkal</span>
+            <span className="text-xs font-normal text-[#71717A]">kkal</span>
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-[#474c47]">Rata-rata Cost / g Protein</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#136f4a]">
+          <p className="text-xs text-[#52525B]">Rata-rata Cost / g Protein</p>
+          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#EA580C]">
             {summary?.avg_cost_per_protein ? formatRupiah(summary.avg_cost_per_protein) : '—'}
           </p>
         </div>
@@ -164,21 +164,21 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="nb-panel p-4">
           <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-sm font-semibold text-[#141614]">
+            <h2 className="text-sm font-semibold text-[#09090B]">
               Pengeluaran Harian vs Target Budget
             </h2>
-            <span className="text-[11px] font-mono-num text-[#6e746e]">IDR</span>
+            <span className="text-[11px] font-mono-num text-[#71717A]">IDR</span>
           </div>
           <div className="h-60 w-full">
             {loading ? (
-              <div className="h-full bg-[#f5f4f0] rounded-[4px] animate-pulse" />
+              <div className="h-full bg-[#FFFFFF] rounded-[4px] animate-pulse" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartTrends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dad7ce" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6e746e' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#71717A' }} />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#6e746e' }}
+                    tick={{ fontSize: 11, fill: '#71717A' }}
                     tickFormatter={(v) => `${Math.round(v / 1000)}rb`}
                   />
                   <Tooltip
@@ -187,11 +187,11 @@ export default function AnalyticsPage() {
                       name === 'total_cost' ? 'Pengeluaran' : 'Target Budget',
                     ]}
                   />
-                  <Bar dataKey="total_cost" fill="#136f4a" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="total_cost" fill="#EA580C" radius={[2, 2, 0, 0]} />
                   <Line
                     type="monotone"
                     dataKey="target_budget"
-                    stroke="#b91c1c"
+                    stroke="#DC2626"
                     strokeWidth={1.75}
                     strokeDasharray="4 4"
                     dot={false}
@@ -204,22 +204,22 @@ export default function AnalyticsPage() {
 
         <div className="nb-panel p-4">
           <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-sm font-semibold text-[#141614]">Tren Kalori &amp; Protein</h2>
-            <span className="text-[11px] font-mono-num text-[#6e746e]">kkal / g</span>
+            <h2 className="text-sm font-semibold text-[#09090B]">Tren Kalori &amp; Protein</h2>
+            <span className="text-[11px] font-mono-num text-[#71717A]">kkal / g</span>
           </div>
           <div className="h-60 w-full">
             {loading ? (
-              <div className="h-full bg-[#f5f4f0] rounded-[4px] animate-pulse" />
+              <div className="h-full bg-[#FFFFFF] rounded-[4px] animate-pulse" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartTrends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dad7ce" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6e746e' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#71717A' }} />
                   <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#c25e1a' }} />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tick={{ fontSize: 11, fill: '#136f4a' }}
+                    tick={{ fontSize: 11, fill: '#EA580C' }}
                   />
                   <Tooltip
                     formatter={(val, name) => [
@@ -239,9 +239,9 @@ export default function AnalyticsPage() {
                     yAxisId="right"
                     type="monotone"
                     dataKey="total_protein"
-                    stroke="#136f4a"
+                    stroke="#EA580C"
                     strokeWidth={2}
-                    dot={{ r: 2.5, fill: '#136f4a' }}
+                    dot={{ r: 2.5, fill: '#EA580C' }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -254,17 +254,17 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 nb-panel p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#141614] flex items-center gap-1.5">
-              <Scale className="w-4 h-4 text-[#136f4a]" />
+            <h2 className="text-sm font-semibold text-[#09090B] flex items-center gap-1.5">
+              <Scale className="w-4 h-4 text-[#EA580C]" />
               <span>Progres Berat Badan</span>
             </h2>
-            <p className="text-xs font-mono-num text-[#6e746e]">
+            <p className="text-xs font-mono-num text-[#71717A]">
               Saat ini:{' '}
-              <strong className="text-[#141614]">
+              <strong className="text-[#09090B]">
                 {user?.current_weight ? `${formatNumber(user.current_weight, 1)} kg` : '—'}
               </strong>{' '}
               · Target:{' '}
-              <strong className="text-[#136f4a]">
+              <strong className="text-[#EA580C]">
                 {user?.target_weight ? `${formatNumber(user.target_weight, 1)} kg` : '—'}
               </strong>
             </p>
@@ -272,29 +272,29 @@ export default function AnalyticsPage() {
 
           <div className="h-52 w-full">
             {weightChartData.length === 0 ? (
-              <div className="h-full rounded-[4px] bg-[#f5f4f0] border border-dashed border-[#dad7ce] flex items-center justify-center text-xs text-[#6e746e]">
+              <div className="h-full rounded-[4px] bg-[#FFFFFF] border border-dashed border-[#E4E4E7] flex items-center justify-center text-xs text-[#71717A]">
                 Belum ada catatan berat badan. Catat timbangan pertama Anda di bawah.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={weightChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dad7ce" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6e746e' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#71717A' }} />
                   <YAxis
                     domain={['auto', 'auto']}
-                    tick={{ fontSize: 11, fill: '#6e746e' }}
+                    tick={{ fontSize: 11, fill: '#71717A' }}
                     unit=" kg"
                   />
                   <Tooltip formatter={(val) => [`${formatNumber(val, 1)} kg`, 'Berat']} />
                   {user?.target_weight && (
                     <ReferenceLine
                       y={Number(user.target_weight)}
-                      stroke="#136f4a"
+                      stroke="#EA580C"
                       strokeDasharray="4 4"
                       label={{
                         value: `Target ${user.target_weight} kg`,
                         position: 'insideTopRight',
-                        fill: '#136f4a',
+                        fill: '#EA580C',
                         fontSize: 11,
                       }}
                     />
@@ -302,9 +302,9 @@ export default function AnalyticsPage() {
                   <Line
                     type="monotone"
                     dataKey="weight_kg"
-                    stroke="#141614"
+                    stroke="#09090B"
                     strokeWidth={2}
-                    dot={{ r: 3, fill: '#141614' }}
+                    dot={{ r: 3, fill: '#09090B' }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -313,10 +313,10 @@ export default function AnalyticsPage() {
 
           <form
             onSubmit={handleSaveWeight}
-            className="pt-3 border-t border-[#dad7ce] grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end"
+            className="pt-3 border-t border-[#E4E4E7] grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end"
           >
             <div>
-              <label htmlFor="wl-date" className="block text-xs font-medium text-[#474c47] mb-1">
+              <label htmlFor="wl-date" className="block text-xs font-medium text-[#52525B] mb-1">
                 Tanggal
               </label>
               <input
@@ -329,7 +329,7 @@ export default function AnalyticsPage() {
               />
             </div>
             <div>
-              <label htmlFor="wl-kg" className="block text-xs font-medium text-[#474c47] mb-1">
+              <label htmlFor="wl-kg" className="block text-xs font-medium text-[#52525B] mb-1">
                 Berat (kg)
               </label>
               <input
@@ -346,7 +346,7 @@ export default function AnalyticsPage() {
               />
             </div>
             <div>
-              <label htmlFor="wl-note" className="block text-xs font-medium text-[#474c47] mb-1">
+              <label htmlFor="wl-note" className="block text-xs font-medium text-[#52525B] mb-1">
                 Catatan (opsional)
               </label>
               <input
@@ -366,35 +366,35 @@ export default function AnalyticsPage() {
 
         {/* Top 5 Protein Leaderboard */}
         <div className="nb-panel overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-[#dad7ce] bg-[#efede7]/60">
-            <h2 className="text-sm font-semibold text-[#141614] flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-[#136f4a]" />
+          <div className="px-4 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/60">
+            <h2 className="text-sm font-semibold text-[#09090B] flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-[#EA580C]" />
               <span>Top 5 Sumber Protein Hemat</span>
             </h2>
-            <p className="text-[11px] text-[#6e746e] mt-0.5">Gram protein per Rp 1.000</p>
+            <p className="text-[11px] text-[#71717A] mt-0.5">Gram protein per Rp 1.000</p>
           </div>
 
-          <ol className="divide-y divide-[#dad7ce]">
+          <ol className="divide-y divide-[#E4E4E7]">
             {(summary?.top_protein_foods || []).map((food, idx) => (
               <li key={food.id} className="px-4 py-2.5 flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className={`h-6 w-6 rounded-[3px] text-[11px] font-mono-num font-semibold flex items-center justify-center shrink-0 ${
                       idx === 0
-                        ? 'bg-[#136f4a] text-white'
-                        : 'bg-[#f5f4f0] border border-[#dad7ce] text-[#141614]'
+                        ? 'bg-[#EA580C] text-white'
+                        : 'bg-[#FFFFFF] border border-[#E4E4E7] text-[#09090B]'
                     }`}
                   >
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium text-[#141614] truncate">{food.name}</p>
-                    <p className="text-[11px] font-mono-num text-[#6e746e]">
+                    <p className="text-[13px] font-medium text-[#09090B] truncate">{food.name}</p>
+                    <p className="text-[11px] font-mono-num text-[#71717A]">
                       {formatNumber(food.protein, 1)}g P · {formatRupiah(food.price)}
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-mono-num font-semibold text-[#136f4a] shrink-0">
+                <span className="text-xs font-mono-num font-semibold text-[#EA580C] shrink-0">
                   {formatNumber(food.protein_per_1k, 1)}g/1rb
                 </span>
               </li>

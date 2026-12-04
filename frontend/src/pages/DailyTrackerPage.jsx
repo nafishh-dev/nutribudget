@@ -16,28 +16,28 @@ function TelemetryMeter({ label, current, target, unit, barColor }) {
   const over = target > 0 && current > target;
 
   return (
-    <div className="px-4 py-3">
+    <div className="px-4 py-2.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-[#474c47]">{label}</span>
+        <span className="text-[11px] font-medium uppercase tracking-wider text-[#52525B]">{label}</span>
         <div className="font-mono-num text-xs">
-          <span className="font-semibold text-[#141614]">
+          <span className="font-semibold text-[#09090B]">
             {formatNumber(current, unit === 'kkal' ? 0 : 1)}
           </span>
-          <span className="text-[#6e746e]">
+          <span className="text-[#71717A]">
             {' '}
             / {formatNumber(target, unit === 'kkal' ? 0 : 1)} {unit}
           </span>
-          <span className={`ml-1.5 text-[11px] ${over ? 'text-[#b91c1c] font-semibold' : 'text-[#6e746e]'}`}>
+          <span className={`ml-1.5 text-[11px] ${over ? 'text-[#DC2626] font-semibold' : 'text-[#71717A]'}`}>
             ({pct}%)
           </span>
         </div>
       </div>
-      <div className="mt-2 h-[3px] w-full bg-[#efede7] rounded-[1px] overflow-hidden">
+      <div className="mt-1.5 h-[3px] w-full bg-[#E4E4E7] rounded-[1px] overflow-hidden">
         <div
           className="h-full transition-all duration-200"
           style={{
             width: `${pct}%`,
-            backgroundColor: over ? '#b91c1c' : barColor,
+            backgroundColor: over ? '#DC2626' : barColor,
           }}
         />
       </div>
@@ -174,10 +174,10 @@ export default function DailyTrackerPage() {
       {/* Workspace Top Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#141614]">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#09090B]">
             Daily Tracker
           </h1>
-          <p className="text-xs text-[#6e746e] mt-0.5">{formatDateLong(selectedDate)}</p>
+          <p className="text-xs text-[#71717A] mt-0.5">{formatDateLong(selectedDate)}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -186,8 +186,8 @@ export default function DailyTrackerPage() {
             onClick={() => setSelectedDate(todayStr)}
             className={`min-h-[36px] px-3 rounded-[4px] border text-xs font-medium transition-colors cursor-pointer ${
               selectedDate === todayStr
-                ? 'bg-[#141614] text-white border-[#141614]'
-                : 'bg-white text-[#474c47] border-[#dad7ce] hover:bg-[#efede7]'
+                ? 'bg-[#09090B] text-white border-[#09090B]'
+                : 'bg-[#FFFFFF] text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
             }`}
           >
             Hari Ini
@@ -197,20 +197,20 @@ export default function DailyTrackerPage() {
             onClick={() => setSelectedDate(yesterdayStr)}
             className={`min-h-[36px] px-3 rounded-[4px] border text-xs font-medium transition-colors cursor-pointer ${
               selectedDate === yesterdayStr
-                ? 'bg-[#141614] text-white border-[#141614]'
-                : 'bg-white text-[#474c47] border-[#dad7ce] hover:bg-[#efede7]'
+                ? 'bg-[#09090B] text-white border-[#09090B]'
+                : 'bg-[#FFFFFF] text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
             }`}
           >
             Kemarin
           </button>
           <div className="relative">
-            <Calendar className="w-3.5 h-3.5 text-[#6e746e] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Calendar className="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="date"
               aria-label="Pilih tanggal"
               value={selectedDate}
               onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              className="min-h-[36px] pl-8 pr-2.5 rounded-[4px] border border-[#dad7ce] bg-white text-xs font-mono-num font-medium text-[#141614] focus:outline-none focus:border-[#136f4a]"
+              className="min-h-[36px] pl-8 pr-2.5 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] text-xs font-mono-num font-medium text-[#09090B] focus:outline-none focus:border-[#09090B]"
             />
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function DailyTrackerPage() {
       {error && (
         <div
           role="alert"
-          className="px-3.5 py-2.5 rounded-[4px] bg-[#fef2f2] border border-[#fecaca] text-xs font-medium text-[#b91c1c]"
+          className="px-3.5 py-2.5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-xs font-medium text-[#DC2626]"
         >
           {error}
         </div>
@@ -230,16 +230,16 @@ export default function DailyTrackerPage() {
         {/* LEFT PANE (8 cols): Inline Quick-Log Bar + Unified Meal Ledger */}
         <div className="lg:col-span-8 space-y-4 min-w-0">
           {/* Inline Quick-Log Bar */}
-          <form onSubmit={handleQuickLogSubmit} className="nb-panel overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-[#dad7ce] bg-[#efede7]/65 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#141614]">Catat Cepat Makanan</span>
+          <form onSubmit={handleQuickLogSubmit} className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[#E4E4E7] bg-[#FFFFFF] flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#09090B]">Catat Cepat Makanan</span>
               <button
                 type="button"
                 onClick={() => {
                   setModalMealName(quickMeal);
                   setModalOpen(true);
                 }}
-                className="text-xs font-medium text-[#136f4a] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium text-[#EA580C] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Search className="w-3 h-3" />
                 <span>Cari di katalog</span>
@@ -248,7 +248,7 @@ export default function DailyTrackerPage() {
 
             <div className="p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <div className="sm:col-span-3">
-                <label htmlFor="ql-meal" className="block text-[11px] font-medium text-[#474c47] mb-1">
+                <label htmlFor="ql-meal" className="block text-[11px] font-medium text-[#52525B] mb-1">
                   Waktu Makan
                 </label>
                 <select
@@ -266,7 +266,7 @@ export default function DailyTrackerPage() {
               </div>
 
               <div className="sm:col-span-5">
-                <label htmlFor="ql-food" className="block text-[11px] font-medium text-[#474c47] mb-1">
+                <label htmlFor="ql-food" className="block text-[11px] font-medium text-[#52525B] mb-1">
                   Bahan Makanan
                 </label>
                 <select
@@ -285,7 +285,7 @@ export default function DailyTrackerPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="ql-servings" className="block text-[11px] font-medium text-[#474c47] mb-1">
+                <label htmlFor="ql-servings" className="block text-[11px] font-medium text-[#52525B] mb-1">
                   Porsi
                 </label>
                 <input
@@ -314,19 +314,19 @@ export default function DailyTrackerPage() {
             </div>
 
             {selectedQuickFood && (
-              <div className="px-4 py-2 border-t border-[#dad7ce] bg-[#f5f4f0] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-[#474c47]">
+              <div className="px-4 py-2 border-t border-[#E4E4E7] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-[#52525B]">
                 <span>
                   Setara {formatNumber(selectedQuickFood.serving_size * quickServingsNum, 1)}{' '}
                   {selectedQuickFood.serving_unit}
                 </span>
                 <div className="flex items-center gap-3">
                   <span>{formatNumber(selectedQuickFood.calories * quickServingsNum, 0)} kkal</span>
-                  <span className="text-[#136f4a] font-semibold">
+                  <span className="text-[#EA580C] font-semibold">
                     {formatNumber(selectedQuickFood.protein * quickServingsNum, 1)}g P
                   </span>
                   <span>{formatNumber(selectedQuickFood.carbs * quickServingsNum, 1)}g K</span>
                   <span>{formatNumber(selectedQuickFood.fat * quickServingsNum, 1)}g L</span>
-                  <strong className="text-[#141614]">
+                  <strong className="text-[#09090B]">
                     {formatRupiah(selectedQuickFood.price * quickServingsNum)}
                   </strong>
                 </div>
@@ -336,9 +336,9 @@ export default function DailyTrackerPage() {
 
           {/* Unified Meal Ledger */}
           {loading && !dailyLog ? (
-            <div className="nb-panel h-64 animate-pulse" />
+            <div className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] h-64 animate-pulse" />
           ) : (
-            <section aria-label="Ledger Waktu Makan" className="nb-panel overflow-hidden">
+            <section aria-label="Ledger Waktu Makan" className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-[6px] overflow-hidden">
               {MEAL_SECTIONS.map((mealName, sectionIdx) => {
                 const meal = mealsByName[mealName];
                 const items = meal?.items || [];
@@ -349,14 +349,14 @@ export default function DailyTrackerPage() {
                 return (
                   <div
                     key={mealName}
-                    className={sectionIdx > 0 ? 'border-t border-[#dad7ce]' : ''}
+                    className={sectionIdx > 0 ? 'border-t border-[#E4E4E7]' : ''}
                   >
-                    <div className="px-4 py-2 bg-[#efede7]/65 border-b border-[#dad7ce] flex items-center justify-between gap-2">
+                    <div className="px-4 py-2 bg-[#F4F4F5] border-b border-[#E4E4E7] flex items-center justify-between gap-2">
                       <div className="flex flex-wrap items-baseline gap-x-3">
-                        <h2 className="text-[13px] font-semibold text-[#141614]">{mealName}</h2>
-                        <span className="text-[11px] font-mono-num text-[#6e746e]">
+                        <h2 className="text-[13px] font-semibold text-[#09090B]">{mealName}</h2>
+                        <span className="text-[11px] font-mono-num text-[#71717A]">
                           {formatNumber(mealCalories, 0)} kkal ·{' '}
-                          <span className="text-[#136f4a] font-medium">
+                          <span className="text-[#EA580C] font-medium">
                             {formatNumber(mealProtein, 1)}g P
                           </span>{' '}
                           · {formatRupiah(mealCost)}
@@ -366,7 +366,7 @@ export default function DailyTrackerPage() {
                       <button
                         type="button"
                         onClick={() => handleFocusQuickLogForMeal(mealName)}
-                        className="min-h-[28px] px-2 rounded-[4px] border border-[#dad7ce] bg-white hover:bg-[#f5f4f0] hover:border-[#136f4a] hover:text-[#136f4a] text-[11px] font-medium text-[#141614] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        className="min-h-[28px] px-2 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] hover:bg-[#F4F4F5] hover:border-[#09090B] hover:text-[#09090B] text-[11px] font-medium text-[#09090B] inline-flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Pilih</span>
@@ -374,32 +374,32 @@ export default function DailyTrackerPage() {
                     </div>
 
                     {items.length === 0 ? (
-                      <div className="px-4 py-2 text-xs text-[#6e746e]">
+                      <div className="px-4 py-2 text-xs text-[#71717A]">
                         Belum ada item tercatat.
                       </div>
                     ) : (
-                      <div className="divide-y divide-[#dad7ce]">
+                      <div className="divide-y divide-[#E4E4E7]">
                         {items.map((item) => (
                           <div
                             key={item.id}
-                            className="px-4 py-2 flex items-center justify-between gap-3 hover:bg-[#f5f4f0]/60 transition-colors"
+                            className="px-4 py-2 flex items-center justify-between gap-3 hover:bg-[#F4F4F5]/60 transition-colors"
                           >
                             <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3">
                               <div className="min-w-0 flex items-baseline gap-2">
-                                <span className="text-[13px] font-medium text-[#141614] truncate">
+                                <span className="text-[13px] font-medium text-[#09090B] truncate">
                                   {item.food_name_snapshot}
                                 </span>
-                                <span className="text-[11px] font-mono-num text-[#6e746e] shrink-0">
+                                <span className="text-[11px] font-mono-num text-[#71717A] shrink-0">
                                   {formatNumber(item.servings, 2)}x
                                 </span>
                               </div>
 
-                              <div className="flex items-center gap-2.5 text-xs font-mono-num text-[#474c47] shrink-0">
+                              <div className="flex items-center gap-2.5 text-xs font-mono-num text-[#52525B] shrink-0">
                                 <span>{formatNumber(item.calories, 0)} kkal</span>
-                                <span className="text-[#136f4a] font-medium">
+                                <span className="text-[#EA580C] font-medium">
                                   {formatNumber(item.protein, 1)}g P
                                 </span>
-                                <span className="font-semibold text-[#141614] min-w-[72px] text-right">
+                                <span className="font-semibold text-[#09090B] min-w-[72px] text-right">
                                   {formatRupiah(item.cost)}
                                 </span>
                               </div>
@@ -410,7 +410,7 @@ export default function DailyTrackerPage() {
                               disabled={deletingId === item.id}
                               onClick={() => handleDeleteItem(item.id)}
                               aria-label={`Hapus ${item.food_name_snapshot}`}
-                              className="h-7 w-7 rounded-[4px] border border-transparent hover:border-[#fecaca] hover:bg-[#fef2f2] text-[#6e746e] hover:text-[#b91c1c] flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                              className="h-7 w-7 rounded-[4px] border border-transparent hover:border-[#FECACA] hover:bg-[#FEF2F2] text-[#71717A] hover:text-[#DC2626] flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -425,82 +425,86 @@ export default function DailyTrackerPage() {
           )}
         </div>
 
-        {/* RIGHT PANE (4 cols, sticky): Financial & Macro Telemetry */}
+        {/* RIGHT PANE (4 cols, sticky): Receipt / Financial Terminal */}
         <aside
           aria-label="Telemetri Anggaran dan Makro"
-          className="lg:col-span-4 lg:sticky lg:top-[72px] nb-panel overflow-hidden"
+          className="lg:col-span-4 lg:sticky lg:top-[72px] bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden"
         >
-          <div className="px-4 py-2.5 border-b border-[#dad7ce] bg-[#efede7]/65 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#474c47]">
-              Telemetri Harian
+          <div className="px-4 py-2.5 border-b border-dashed border-[#D4D4D8] bg-[#FFFFFF] flex items-center justify-between">
+            <h2 className="text-[11px] font-mono-num font-semibold uppercase tracking-widest text-[#09090B]">
+              TERMINAL ANGGARAN
             </h2>
-            <span className="text-[11px] font-mono-num text-[#6e746e]">{selectedDate}</span>
+            <span className="text-[11px] font-mono-num text-[#71717A]">{selectedDate}</span>
           </div>
 
           {/* Financial Telemetry */}
-          <div className="p-4 border-b border-[#dad7ce] space-y-3">
+          <div className="p-4 border-b border-dashed border-[#D4D4D8] space-y-3">
             <div>
-              <span className="text-xs font-medium text-[#474c47]">Sisa Budget Harian</span>
+              <span className="text-[11px] font-mono-num uppercase tracking-wider text-[#52525B]">
+                Sisa Budget Harian
+              </span>
               <p
                 className={`mt-0.5 text-2xl font-mono-num font-semibold tracking-tight ${
-                  isOverBudget ? 'text-[#b91c1c]' : 'text-[#141614]'
+                  isOverBudget ? 'text-[#DC2626]' : 'text-[#09090B]'
                 }`}
               >
                 {isOverBudget ? '-' : ''}
                 {formatRupiah(Math.abs(remainingBudget))}
               </p>
-              <p className="mt-0.5 text-[11px] font-mono-num text-[#6e746e]">
+              <p className="mt-0.5 text-[11px] font-mono-num text-[#71717A]">
                 Terpakai {formatRupiah(dailyLog?.total_cost)} /{' '}
                 {formatRupiah(dailyLog?.target_budget)} ({budgetPct}%)
               </p>
-              <div className="mt-2.5 h-[4px] w-full bg-[#efede7] rounded-[1px] overflow-hidden">
+              <div className="mt-2.5 h-[4px] w-full bg-[#E4E4E7] rounded-[1px] overflow-hidden">
                 <div
                   className="h-full transition-all duration-200"
                   style={{
                     width: `${budgetPct}%`,
-                    backgroundColor: isOverBudget ? '#b91c1c' : '#136f4a',
+                    backgroundColor: isOverBudget ? '#DC2626' : '#09090B',
                   }}
                 />
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#dad7ce] flex items-baseline justify-between">
-              <span className="text-xs font-medium text-[#474c47]">Cost / Gram Protein</span>
-              <span className="text-base font-mono-num font-semibold text-[#136f4a]">
+            <div className="pt-3 border-t border-dashed border-[#D4D4D8] flex items-baseline justify-between">
+              <span className="text-[11px] font-mono-num uppercase tracking-wider text-[#52525B]">
+                Cost / g Protein
+              </span>
+              <span className="text-base font-mono-num font-semibold text-[#EA580C]">
                 {costPerProtein !== null ? `${formatRupiah(costPerProtein)}/g` : '—'}
               </span>
             </div>
           </div>
 
           {/* Macro Telemetry */}
-          <div className="divide-y divide-[#dad7ce]">
+          <div className="divide-y divide-dashed divide-[#D4D4D8]">
             <TelemetryMeter
               label="Kalori"
               current={dailyLog?.total_calories || 0}
               target={dailyLog?.target_calories || 2000}
               unit="kkal"
-              barColor="#c25e1a"
+              barColor="#09090B"
             />
             <TelemetryMeter
               label="Protein"
               current={dailyLog?.total_protein || 0}
               target={dailyLog?.target_protein || 150}
               unit="g"
-              barColor="#136f4a"
+              barColor="#EA580C"
             />
             <TelemetryMeter
               label="Karbohidrat"
               current={dailyLog?.total_carbs || 0}
               target={dailyLog?.target_carbs || 200}
               unit="g"
-              barColor="#a16207"
+              barColor="#52525B"
             />
             <TelemetryMeter
               label="Lemak"
               current={dailyLog?.total_fat || 0}
               target={dailyLog?.target_fat || 65}
               unit="g"
-              barColor="#475569"
+              barColor="#71717A"
             />
           </div>
         </aside>

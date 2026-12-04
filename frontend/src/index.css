@@ -2,20 +2,22 @@
 
 @layer base {
   :root {
-    --nb-bg: #f5f4f0;
-    --nb-surface: #ffffff;
-    --nb-surface-muted: #efede7;
-    --nb-border: #dad7ce;
-    --nb-border-strong: #beb9ad;
-    --nb-ink: #141614;
-    --nb-ink-secondary: #474c47;
-    --nb-ink-muted: #6e746e;
-    --nb-accent: #136f4a;
-    --nb-accent-hover: #0e593b;
-    --nb-accent-soft: #eaf4ef;
-    --nb-danger: #b91c1c;
+    --nb-bg: #ffffff;
+    --nb-surface: #f4f4f5;
+    --nb-surface-muted: #e4e4e7;
+    --nb-border: #e4e4e7;
+    --nb-border-strong: #d4d4d8;
+    --nb-ink: #09090b;
+    --nb-ink-secondary: #52525b;
+    --nb-ink-muted: #71717a;
+    --nb-btn: #09090b;
+    --nb-btn-hover: #27272a;
+    --nb-accent: #ea580c;
+    --nb-accent-hover: #c2410c;
+    --nb-accent-soft: #fff7ed;
+    --nb-danger: #dc2626;
     --nb-danger-soft: #fef2f2;
-    --nb-amber: #a16207;
+    --nb-amber: #ea580c;
   }
 
   * {
@@ -61,7 +63,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Architectural ledger panel & controls */
+/* Swiss Monochrome panel & controls */
 .nb-panel {
   background-color: var(--nb-surface);
   border: 1px solid var(--nb-border);
@@ -72,7 +74,7 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: 4px;
-  background-color: var(--nb-accent);
+  background-color: var(--nb-btn);
   color: #ffffff;
   font-size: 13px;
   font-weight: 500;
@@ -86,7 +88,7 @@
 }
 
 .nb-btn-primary:hover:not(:disabled) {
-  background-color: var(--nb-accent-hover);
+  background-color: var(--nb-btn-hover);
 }
 
 .nb-btn-primary:active:not(:disabled) {
@@ -132,7 +134,7 @@
   padding: 0 12px;
   border-radius: 4px;
   border: 1px solid var(--nb-border);
-  background-color: var(--nb-surface);
+  background-color: var(--nb-bg);
   color: var(--nb-ink);
   font-size: 14px;
   transition: border-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -140,6 +142,6 @@
 
 .nb-input:focus {
   outline: none;
-  border-color: var(--nb-accent);
-  box-shadow: 0 0 0 2px rgba(19, 111, 74, 0.14);
+  border-color: var(--nb-ink);
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.16);
 }

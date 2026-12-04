@@ -26,16 +26,16 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f4f0] text-[#141614] flex flex-col">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#09090B] flex flex-col">
       {/* Sleek Top Navigation Bar */}
-      <header className="sticky top-0 z-30 h-14 bg-white border-b border-[#dad7ce]">
+      <header className="sticky top-0 z-30 h-14 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#E4E4E7]">
         <div className="max-w-[1280px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-7">
             <Link to="/" className="flex items-center gap-2 shrink-0">
-              <span className="h-7 w-7 rounded-[4px] bg-[#141614] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
+              <span className="h-7 w-7 rounded-[4px] bg-[#09090B] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
                 NB
               </span>
-              <span className="font-semibold text-[15px] tracking-tight text-[#141614]">
+              <span className="font-semibold text-[15px] tracking-tight text-[#09090B]">
                 NutriBudget
               </span>
             </Link>
@@ -49,8 +49,8 @@ export default function AppLayout() {
                   className={({ isActive }) =>
                     `relative h-14 px-3 inline-flex items-center text-[13px] transition-colors ${
                       isActive
-                        ? 'text-[#141614] font-semibold after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-[#136f4a]'
-                        : 'text-[#474c47] font-medium hover:text-[#141614]'
+                        ? 'text-[#09090B] font-semibold after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-[#EA580C]'
+                        : 'text-[#52525B] font-medium hover:text-[#09090B]'
                     }`
                   }
                 >
@@ -61,10 +61,10 @@ export default function AppLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-3 pr-3 border-r border-[#dad7ce] text-xs">
+            <div className="hidden sm:flex items-center gap-3 pr-3 border-r border-[#E4E4E7] text-xs">
               <div className="text-right">
-                <p className="font-medium text-[#141614] leading-tight">{user?.name}</p>
-                <p className="text-[11px] font-mono-num text-[#6e746e] leading-tight">
+                <p className="font-medium text-[#09090B] leading-tight">{user?.name}</p>
+                <p className="text-[11px] font-mono-num text-[#71717A] leading-tight">
                   Budget {formatRupiah(user?.daily_budget_target)}/hr
                 </p>
               </div>
@@ -74,7 +74,7 @@ export default function AppLayout() {
               type="button"
               onClick={handleLogout}
               aria-label="Keluar dari akun"
-              className="min-h-[36px] px-2.5 rounded-[4px] border border-[#dad7ce] bg-white hover:bg-[#fef2f2] hover:text-[#b91c1c] hover:border-[#fecaca] text-xs font-medium text-[#474c47] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[36px] px-2.5 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] hover:bg-[#FEF2F2] hover:text-[#DC2626] hover:border-[#FECACA] text-xs font-medium text-[#52525B] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Keluar</span>
@@ -93,7 +93,7 @@ export default function AppLayout() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi Bawah Seluler"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#dad7ce] grid grid-cols-4 pb-[env(safe-area-inset-bottom)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF] border-t border-[#E4E4E7] grid grid-cols-4 pb-[env(safe-area-inset-bottom)]"
       >
         {NAV_ITEMS.map(({ to, mobileLabel, icon: Icon, end }) => (
           <NavLink
@@ -102,7 +102,7 @@ export default function AppLayout() {
             end={end}
             className={({ isActive }) =>
               `min-h-[54px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-[#136f4a] font-semibold' : 'text-[#6e746e]'
+                isActive ? 'text-[#EA580C] font-semibold' : 'text-[#71717A]'
               }`
             }
           >

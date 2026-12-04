@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { CheckCircle2, Save } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -62,37 +62,37 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl space-y-4">
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#141614]">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#09090B]">
           Pengaturan Target Harian
         </h1>
-        <p className="text-xs text-[#6e746e] mt-0.5">
+        <p className="text-xs text-[#71717A] mt-0.5">
           Target baru otomatis menjadi acuan untuk catatan harian berikutnya.
         </p>
       </div>
 
       {savedMsg && (
-        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#eaf4ef] border border-[#136f4a]/30 text-xs font-medium text-[#136f4a] flex items-center gap-2">
+        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FFF7ED] border border-[#EA580C]/30 text-xs font-medium text-[#EA580C] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{savedMsg}</span>
         </div>
       )}
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#fef2f2] border border-[#fecaca] text-xs font-medium text-[#b91c1c]">
+        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FEF2F2] border border-[#fecaca] text-xs font-medium text-[#DC2626]">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="nb-panel overflow-hidden">
-        <div className="px-5 py-3 border-b border-[#dad7ce] bg-[#efede7]/60">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#474c47]">
+        <div className="px-5 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/60">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
             Target Nutrisi &amp; Anggaran
           </h2>
         </div>
 
         <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="st-cal" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-cal" className="block text-xs font-medium text-[#09090B] mb-1">
               Target Kalori Harian (kkal)
             </label>
             <input
@@ -108,7 +108,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="st-bud" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-bud" className="block text-xs font-medium text-[#09090B] mb-1">
               Target Budget Harian (Rp)
             </label>
             <input
@@ -124,7 +124,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="st-pro" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-pro" className="block text-xs font-medium text-[#09090B] mb-1">
               Target Protein (g)
             </label>
             <input
@@ -141,7 +141,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="st-carb" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-carb" className="block text-xs font-medium text-[#09090B] mb-1">
               Target Karbohidrat (g)
             </label>
             <input
@@ -158,7 +158,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="st-fat" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-fat" className="block text-xs font-medium text-[#09090B] mb-1">
               Target Lemak (g)
             </label>
             <input
@@ -175,15 +175,15 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="px-5 py-3 border-y border-[#dad7ce] bg-[#efede7]/60">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#474c47]">
+        <div className="px-5 py-3 border-y border-[#E4E4E7] bg-[#F4F4F5]/60">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
             Target Berat Badan
           </h2>
         </div>
 
         <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label htmlFor="st-cw" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-cw" className="block text-xs font-medium text-[#09090B] mb-1">
               Berat Saat Ini (kg)
             </label>
             <input
@@ -199,7 +199,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="st-tw" className="block text-xs font-medium text-[#141614] mb-1">
+            <label htmlFor="st-tw" className="block text-xs font-medium text-[#09090B] mb-1">
               Target Berat Badan (kg)
             </label>
             <input
@@ -215,7 +215,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="px-5 py-3.5 border-t border-[#dad7ce] bg-[#f5f4f0] flex justify-end">
+        <div className="px-5 py-3.5 border-t border-[#E4E4E7] bg-[#FFFFFF] flex justify-end">
           <button type="submit" disabled={saving} className="nb-btn-primary">
             <Save className="w-3.5 h-3.5" />
             <span>{saving ? 'Menyimpan...' : 'Simpan Target'}</span>
