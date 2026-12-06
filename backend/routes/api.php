@@ -27,10 +27,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Daily logs
     Route::get('/daily-logs/{date}', [DailyLogController::class, 'show']);
+    Route::get('/daily-logs/{date}/advisor', [DailyLogController::class, 'advisor']);
+    Route::post('/daily-logs/{date}/copy-from', [DailyLogController::class, 'copyFrom']);
 
     // Meal items
     Route::post('/meals/items', [MealController::class, 'addItem']);
     Route::delete('/meals/items/{mealItem}', [MealController::class, 'removeItem']);
+    Route::patch('/meal-items/{mealItem}', [DailyLogController::class, 'updateItem']);
 
     // Weight logs
     Route::get('/weight-logs', [WeightLogController::class, 'index']);
