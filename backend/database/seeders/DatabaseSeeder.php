@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             FoodItemSeeder::class,
             DemoUserSeeder::class,
+            DemoHistorySeeder::class,
         ]);
     }
 }
