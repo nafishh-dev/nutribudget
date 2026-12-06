@@ -219,7 +219,7 @@ Letakkan tangkapan layar pada direktori `docs/screenshots/` lalu gunakan gambar 
 
 ### Smart Macro-Budget Advisor
 
-![Smart Advisor](docs/screenshots/advisor.png)
+![Target](docs/screenshots/target.png)
 
 ### Analytics dan Riwayat
 
