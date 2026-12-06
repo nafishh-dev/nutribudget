@@ -1,7 +1,8 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Award, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import useDebounce from '../hooks/useDebounce';
 import { formatNumber, formatRupiah } from '../utils/format';
 
 const CATEGORIES = ['All', 'Protein', 'Carbs', 'Fats', 'Vegetable', 'Supplement', 'Other'];
@@ -21,12 +22,17 @@ const EMPTY_FORM = {
 
 export default function FoodsCatalogPage() {
   const { user } = useAuth();
-  const [foods, setFoods] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const [category, setCategory] = useState('All');
   const [sortBestProtein, setSortBestProtein] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState('');
+  const [catalogResult, setCatalogResult] = useState({
+    key: null,
+    foods: [],
+    error: '',
+  });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingFood, setEditingFood] = useState(null);
@@ -34,30 +40,45 @@ export default function FoodsCatalogPage() {
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  const fetchFoods = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const params = {};
-      if (category !== 'All') params.category = category;
-      if (search.trim()) params.search = search.trim();
-      if (sortBestProtein) params.sort = 'best_protein_value';
-
-      const { data } = await api.get('/food-items', { params });
-      setFoods(data);
-    } catch {
-      setError('Gagal memuat katalog bahan makanan.');
-    } finally {
-      setLoading(false);
-    }
-  }, [category, search, sortBestProtein]);
+  const normalizedSearch = debouncedSearch.trim();
+  const requestKey = JSON.stringify([
+    category,
+    normalizedSearch,
+    sortBestProtein,
+    refreshKey,
+  ]);
+  const loading = catalogResult.key !== requestKey;
+  const foods = loading ? [] : catalogResult.foods;
+  const visibleError = error || (!loading ? catalogResult.error : '');
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchFoods();
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [fetchFoods]);
+    const controller = new AbortController();
+    let active = true;
+    const params = {};
+    if (category !== 'All') params.category = category;
+    if (normalizedSearch) params.search = normalizedSearch;
+    if (sortBestProtein) params.sort = 'best_protein_value';
+
+    api
+      .get('/food-items', { params, signal: controller.signal })
+      .then(({ data }) => {
+        if (active) setCatalogResult({ key: requestKey, foods: data, error: '' });
+      })
+      .catch(() => {
+        if (active && !controller.signal.aborted) {
+          setCatalogResult({
+            key: requestKey,
+            foods: [],
+            error: 'Gagal memuat katalog bahan makanan.',
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [category, normalizedSearch, refreshKey, requestKey, sortBestProtein]);
 
   const openCreateModal = () => {
     setEditingFood(null);
@@ -107,7 +128,8 @@ export default function FoodsCatalogPage() {
         await api.post('/food-items', payload);
       }
       setFormOpen(false);
-      await fetchFoods();
+      setError('');
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       const data = err.response?.data;
       if (data?.errors) setFormErrors(data.errors);
@@ -121,7 +143,8 @@ export default function FoodsCatalogPage() {
     if (!window.confirm(`Hapus bahan "${food.name}"?`)) return;
     try {
       await api.delete(`/food-items/${food.id}`);
-      await fetchFoods();
+      setError('');
+      setRefreshKey((current) => current + 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menghapus bahan makanan.');
     }
@@ -194,9 +217,9 @@ export default function FoodsCatalogPage() {
         </div>
       </div>
 
-      {error && (
+      {visibleError && (
         <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FEF2F2] border border-[#fecaca] text-xs font-medium text-[#DC2626]">
-          {error}
+          {visibleError}
         </div>
       )}
 

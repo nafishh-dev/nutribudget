@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   CartesianGrid,
@@ -84,15 +84,36 @@ export default function AnalyticsPage() {
     }
   };
 
-  const chartTrends = (summary?.daily_trends || []).map((item) => ({
-    ...item,
-    label: formatDateShort(item.date),
-  }));
+  const summaryMetrics = useMemo(
+    () => ({
+      totalCost: Number(summary?.total_cost ?? 0),
+      averageDailyCost: Number(summary?.avg_daily_cost ?? 0),
+      averageDailyCalories: Number(summary?.avg_daily_calories ?? 0),
+      averageCostPerProtein:
+        summary?.avg_cost_per_protein == null
+          ? null
+          : Number(summary.avg_cost_per_protein),
+    }),
+    [summary]
+  );
 
-  const weightChartData = weightLogs.map((w) => ({
-    ...w,
-    label: formatDateShort(w.logged_date),
-  }));
+  const chartTrends = useMemo(
+    () =>
+      (summary?.daily_trends || []).map((item) => ({
+        ...item,
+        label: formatDateShort(item.date),
+      })),
+    [summary?.daily_trends]
+  );
+
+  const weightChartData = useMemo(
+    () =>
+      weightLogs.map((w) => ({
+        ...w,
+        label: formatDateShort(w.logged_date),
+      })),
+    [weightLogs]
+  );
 
   return (
     <div className="space-y-4">
@@ -136,26 +157,28 @@ export default function AnalyticsPage() {
         <div className="px-4 py-3">
           <p className="text-xs text-[#52525B]">Total Pengeluaran ({days}h)</p>
           <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
-            {formatRupiah(summary?.total_cost)}
+            {formatRupiah(summaryMetrics.totalCost)}
           </p>
         </div>
         <div className="px-4 py-3">
           <p className="text-xs text-[#52525B]">Rata-rata Biaya / Hari</p>
           <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
-            {formatRupiah(summary?.avg_daily_cost)}
+            {formatRupiah(summaryMetrics.averageDailyCost)}
           </p>
         </div>
         <div className="px-4 py-3">
           <p className="text-xs text-[#52525B]">Rata-rata Kalori / Hari</p>
           <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
-            {formatNumber(summary?.avg_daily_calories, 0)}{' '}
+            {formatNumber(summaryMetrics.averageDailyCalories, 0)}{' '}
             <span className="text-xs font-normal text-[#71717A]">kkal</span>
           </p>
         </div>
         <div className="px-4 py-3">
           <p className="text-xs text-[#52525B]">Rata-rata Cost / g Protein</p>
           <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#EA580C]">
-            {summary?.avg_cost_per_protein ? formatRupiah(summary.avg_cost_per_protein) : '—'}
+            {summaryMetrics.averageCostPerProtein
+              ? formatRupiah(summaryMetrics.averageCostPerProtein)
+              : '—'}
           </p>
         </div>
       </div>
