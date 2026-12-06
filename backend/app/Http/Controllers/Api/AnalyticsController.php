@@ -8,6 +8,7 @@ use App\Models\FoodItem;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AnalyticsController extends Controller
 {
@@ -19,6 +20,24 @@ class AnalyticsController extends Controller
         $endDate = Carbon::today();
         $startDate = (clone $endDate)->subDays($days - 1);
 
+        $summary = DB::table('daily_logs')
+            ->where('user_id', $user->id)
+            ->whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])
+            ->select([
+                DB::raw('COUNT(*) as logged_days'),
+                DB::raw('COALESCE(SUM(total_cost), 0) as total_cost'),
+                DB::raw('COALESCE(SUM(total_protein), 0) as total_protein'),
+                DB::raw('COALESCE(AVG(total_calories), 0) as avg_daily_calories'),
+                DB::raw('COALESCE(AVG(total_protein), 0) as avg_daily_protein'),
+                DB::raw('COALESCE(AVG(total_cost), 0) as avg_daily_cost'),
+                DB::raw(
+                    'CASE WHEN SUM(total_protein) > 0 '
+                    .'THEN 1.0 * SUM(total_cost) / SUM(total_protein) '
+                    .'ELSE NULL END as avg_cost_per_protein'
+                ),
+            ])
+            ->first();
+
         $logsByDate = DailyLog::query()
             ->where('user_id', $user->id)
             ->whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])
@@ -27,22 +46,11 @@ class AnalyticsController extends Controller
             ->keyBy(fn (DailyLog $log) => $log->date->toDateString());
 
         $dailyTrends = [];
-        $totalCost = 0.0;
-        $totalProtein = 0.0;
-        $totalCalories = 0.0;
-        $loggedDays = 0;
 
         for ($i = 0; $i < $days; $i++) {
             $currentDate = (clone $startDate)->addDays($i)->toDateString();
             /** @var DailyLog|null $log */
             $log = $logsByDate->get($currentDate);
-
-            if ($log) {
-                $loggedDays++;
-                $totalCost += $log->total_cost;
-                $totalProtein += $log->total_protein;
-                $totalCalories += $log->total_calories;
-            }
 
             $dailyTrends[] = [
                 'date' => $currentDate,
@@ -59,10 +67,6 @@ class AnalyticsController extends Controller
             ];
         }
 
-        $avgCostPerProtein = $totalProtein > 0
-            ? round($totalCost / $totalProtein, 2)
-            : null;
-
         $topEfficientFoods = FoodItem::query()
             ->where(function ($q) use ($user) {
                 $q->where('is_public', true)
@@ -77,12 +81,15 @@ class AnalyticsController extends Controller
 
         return response()->json([
             'days' => $days,
-            'logged_days' => $loggedDays,
-            'total_cost' => round($totalCost, 2),
-            'total_protein' => round($totalProtein, 2),
-            'avg_daily_calories' => $loggedDays > 0 ? round($totalCalories / $loggedDays, 2) : 0.0,
-            'avg_daily_cost' => $loggedDays > 0 ? round($totalCost / $loggedDays, 2) : 0.0,
-            'avg_cost_per_protein' => $avgCostPerProtein,
+            'logged_days' => (int) $summary->logged_days,
+            'total_cost' => round((float) $summary->total_cost, 2),
+            'total_protein' => round((float) $summary->total_protein, 2),
+            'avg_daily_calories' => round((float) $summary->avg_daily_calories, 2),
+            'avg_daily_protein' => round((float) $summary->avg_daily_protein, 2),
+            'avg_daily_cost' => round((float) $summary->avg_daily_cost, 2),
+            'avg_cost_per_protein' => $summary->avg_cost_per_protein !== null
+                ? round((float) $summary->avg_cost_per_protein, 2)
+                : null,
             'daily_trends' => $dailyTrends,
             'top_protein_foods' => $topEfficientFoods,
         ]);
