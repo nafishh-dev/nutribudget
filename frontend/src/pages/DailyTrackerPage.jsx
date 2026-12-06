@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Plus, Search, Trash2 } from 'lucide-react';
+import { Calendar, Copy, LoaderCircle, Plus, Search, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import AddMealItemModal from '../components/AddMealItemModal';
+import SmartAdvisorCard from '../components/SmartAdvisorCard';
 import {
   formatDateLong,
   formatNumber,
@@ -53,6 +54,11 @@ export default function DailyTrackerPage() {
   const [dailyLog, setDailyLog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copyingMenu, setCopyingMenu] = useState(false);
+  const [advisorRefreshTrigger, setAdvisorRefreshTrigger] = useState(0);
+  const [servingsDrafts, setServingsDrafts] = useState({});
+  const [updatingItemId, setUpdatingItemId] = useState(null);
+  const updatingItemRef = useRef(null);
 
   // Quick-log inline bar state
   const [foods, setFoods] = useState([]);
@@ -125,6 +131,7 @@ export default function DailyTrackerPage() {
       });
       setDailyLog(data.daily_log);
       setQuickServings('1');
+      setAdvisorRefreshTrigger((current) => current + 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal mencatat makanan.');
     } finally {
@@ -142,10 +149,78 @@ export default function DailyTrackerPage() {
     try {
       const { data } = await api.delete(`/meals/items/${itemId}`);
       setDailyLog(data.daily_log);
+      setAdvisorRefreshTrigger((current) => current + 1);
     } catch {
       setError('Gagal menghapus item makanan.');
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleCopyYesterday = async () => {
+    setCopyingMenu(true);
+    setError('');
+    try {
+      await api.post(`/daily-logs/${selectedDate}/copy-from`);
+      await fetchDailyLog(selectedDate);
+      setAdvisorRefreshTrigger((current) => current + 1);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menyalin menu kemarin.');
+    } finally {
+      setCopyingMenu(false);
+    }
+  };
+
+  const handleUpdateServings = async (item) => {
+    if (updatingItemRef.current !== null) return;
+
+    const servings = Number(servingsDrafts[item.id] ?? item.servings);
+    if (!Number.isFinite(servings) || servings < 0.1 || servings > 50) {
+      setError('Porsi harus berada di antara 0,1 dan 50.');
+      return;
+    }
+    if (servings === Number(item.servings)) {
+      setServingsDrafts((current) => {
+        const next = { ...current };
+        delete next[item.id];
+        return next;
+      });
+      return;
+    }
+
+    updatingItemRef.current = item.id;
+    setUpdatingItemId(item.id);
+    setError('');
+    try {
+      await api.patch(`/meal-items/${item.id}`, { servings });
+      setServingsDrafts((current) => {
+        const next = { ...current };
+        delete next[item.id];
+        return next;
+      });
+      await fetchDailyLog(selectedDate);
+      setAdvisorRefreshTrigger((current) => current + 1);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal memperbarui jumlah porsi.');
+    } finally {
+      updatingItemRef.current = null;
+      setUpdatingItemId(null);
+    }
+  };
+
+  const handleAdvisorQuickAdd = async (recommendation) => {
+    setError('');
+    try {
+      const { data } = await api.post('/meals/items', {
+        date: selectedDate,
+        meal_name: quickMeal,
+        food_item_id: recommendation.food_item.id,
+        servings: recommendation.suggested_servings,
+      });
+      setDailyLog(data.daily_log);
+      setAdvisorRefreshTrigger((current) => current + 1);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Gagal menambahkan rekomendasi makanan.');
     }
   };
 
@@ -213,6 +288,19 @@ export default function DailyTrackerPage() {
               className="min-h-[36px] pl-8 pr-2.5 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] text-xs font-mono-num font-medium text-[#09090B] focus:outline-none focus:border-[#09090B]"
             />
           </div>
+          <button
+            type="button"
+            onClick={handleCopyYesterday}
+            disabled={copyingMenu}
+            className="min-h-[36px] px-3 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] hover:border-[#09090B] inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+          >
+            {copyingMenu ? (
+              <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+            <span>{copyingMenu ? 'Menyalin...' : 'Salin Menu Kemarin'}</span>
+          </button>
         </div>
       </div>
 
@@ -390,7 +478,31 @@ export default function DailyTrackerPage() {
                                   {item.food_name_snapshot}
                                 </span>
                                 <span className="text-[11px] font-mono-num text-[#71717A] shrink-0">
-                                  {formatNumber(item.servings, 2)}x
+                                  <input
+                                    type="number"
+                                    step="0.5"
+                                    min="0.1"
+                                    max="50"
+                                    aria-label={`Porsi ${item.food_name_snapshot}`}
+                                    value={servingsDrafts[item.id] ?? item.servings}
+                                    onChange={(event) =>
+                                      setServingsDrafts((current) => ({
+                                        ...current,
+                                        [item.id]: event.target.value,
+                                      }))
+                                    }
+                                    onBlur={() => handleUpdateServings(item)}
+                                    onKeyDown={(event) => {
+                                      if (event.key === 'Enter') {
+                                        event.preventDefault();
+                                        handleUpdateServings(item);
+                                        event.currentTarget.blur();
+                                      }
+                                    }}
+                                    disabled={updatingItemId !== null}
+                                    className="w-14 h-6 px-1 rounded-[3px] border border-[#E4E4E7] bg-[#FFFFFF] text-[11px] font-mono-num text-center text-[#71717A] focus:outline-none focus:border-[#09090B] disabled:opacity-60"
+                                  />
+                                  <span className="text-[11px] font-mono-num text-[#71717A]">x</span>
                                 </span>
                               </div>
 
@@ -426,10 +538,11 @@ export default function DailyTrackerPage() {
         </div>
 
         {/* RIGHT PANE (4 cols, sticky): Receipt / Financial Terminal */}
-        <aside
-          aria-label="Telemetri Anggaran dan Makro"
-          className="lg:col-span-4 lg:sticky lg:top-[72px] bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden"
-        >
+        <div className="lg:col-span-4 lg:sticky lg:top-[72px] space-y-4">
+          <aside
+            aria-label="Telemetri Anggaran dan Makro"
+            className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden"
+          >
           <div className="px-4 py-2.5 border-b border-dashed border-[#D4D4D8] bg-[#FFFFFF] flex items-center justify-between">
             <h2 className="text-[11px] font-mono-num font-semibold uppercase tracking-widest text-[#09090B]">
               TERMINAL ANGGARAN
@@ -507,7 +620,13 @@ export default function DailyTrackerPage() {
               barColor="#71717A"
             />
           </div>
-        </aside>
+          </aside>
+          <SmartAdvisorCard
+            date={selectedDate}
+            refreshTrigger={advisorRefreshTrigger}
+            onQuickAdd={handleAdvisorQuickAdd}
+          />
+        </div>
       </div>
 
       <AddMealItemModal
@@ -515,7 +634,10 @@ export default function DailyTrackerPage() {
         onClose={() => setModalOpen(false)}
         date={selectedDate}
         initialMealName={modalMealName}
-        onSuccess={(updatedLog) => setDailyLog(updatedLog)}
+        onSuccess={(updatedLog) => {
+          setDailyLog(updatedLog);
+          setAdvisorRefreshTrigger((current) => current + 1);
+        }}
       />
     </div>
   );
