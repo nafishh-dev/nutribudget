@@ -21,6 +21,8 @@ import {
   getLocalDateString,
 } from '../utils/format';
 
+import { WeeklyProteinSummaryCard } from '../components/WeeklyProteinSummaryCard';
+
 const PERIOD_OPTIONS = [
   { value: 7, label: '7 Hari' },
   { value: 14, label: '14 Hari' },
@@ -151,6 +153,10 @@ export default function AnalyticsPage() {
           {error}
         </div>
       )}
+      {/* Weekly Protein Summary Card */}
+      <WeeklyProteinSummaryCard />
+
+
 
       {/* Summary KPI Strip */}
       <div className="nb-panel grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[#E4E4E7]">
