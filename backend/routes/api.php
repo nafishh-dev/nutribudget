@@ -41,4 +41,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Analytics
     Route::get('/analytics/summary', [AnalyticsController::class, 'summary']);
+    Route::get('/analytics/weekly-protein-summary', [AnalyticsController::class, 'weeklyProteinSummary']);
+
 });

@@ -1,0 +1,32 @@
+# File sensitif (kredensial & kunci)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Folder dependency raksasa (penguras kuota utama)
+vendor/
+node_modules/
+
+# Lockfiles & aset hasil kompilasi
+package-lock.json
+composer.lock
+yarn.lock
+pnpm-lock.yaml
+*.min.js
+*.min.css
+*.map
+
+# Folder build, cache & log
+public/build/
+public/hot
+dist/
+bootstrap/cache/*
+storage/framework/
+storage/logs/*
+
+# Metadata Git & editor
+.git/
+.vscode/
+.idea/

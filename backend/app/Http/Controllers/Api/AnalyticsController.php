@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\WeeklyProteinSummaryRequest;
 use App\Models\DailyLog;
 use App\Models\FoodItem;
+use App\Services\AnalyticsService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +14,19 @@ use Illuminate\Support\Facades\DB;
 
 class AnalyticsController extends Controller
 {
+    public function weeklyProteinSummary(
+        WeeklyProteinSummaryRequest $request,
+        AnalyticsService $analyticsService
+    ): JsonResponse {
+        $endDate = $request->validated('end_date');
+        $summary = $analyticsService->getWeeklyProteinSummary($request->user(), $endDate);
+
+        return response()->json([
+            'message' => 'Ringkasan asupan protein mingguan berhasil dimuat.',
+            'data' => $summary,
+        ]);
+    }
+
     public function summary(Request $request): JsonResponse
     {
         $user = $request->user();

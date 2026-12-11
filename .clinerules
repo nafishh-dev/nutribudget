@@ -1,0 +1,28 @@
+# Project Architecture & Coding Rules (Monorepo: Laravel + React)
+
+## 1. Workflow & Scope Discipline
+- **Plan Before Acting:** In Plan mode, analyze affected files, database impact, and edge cases first. Never modify files until the plan is approved.
+- **Strict Scope:** Only touch files directly related to the requested task. Do not refactor unrelated modules.
+- **No Unapproved Dependencies:** Do not install new Composer or NPM packages without explicit user approval.
+
+## 2. Backend Standards (`backend/` - Laravel)
+- **Thin Controllers:** Controllers must only handle HTTP request/response. Move all input validation to `backend/app/Http/Requests/*` (`FormRequest`) and business logic to `backend/app/Services/*`.
+- **Database Integrity:**
+  - Never edit existing/committed migration files; always create a new migration in `backend/database/migrations/` for schema changes.
+  - Use `DECIMAL` or `BIGINT` for financial/numeric precision—never `FLOAT`.
+  - Wrap multi-table write operations in `DB::transaction()`.
+- **Query Performance:** Always prevent N+1 query issues by using explicit eager loading (`with()`). Select only needed columns for list endpoints.
+- **Security (Anti-IDOR):** Every query fetching, updating, or deleting user-owned records must scope by the authenticated user (`auth()->id()`) or enforce authorization via Laravel `Policy`. Never trust `user_id` sent from the client payload.
+- **Consistent API Responses:** Return predictable JSON structures (`data`, `message`) with accurate HTTP status codes (`200`, `201`, `403`, `422`).
+
+## 3. Frontend Standards (`frontend/` - React + Vite + Tailwind CSS)
+- **Separation of Concerns:** Keep UI components focused on rendering. Isolate API calls into dedicated service/hook modules (e.g., `frontend/src/services/` or `frontend/src/hooks/`).
+- **Component Modularity:** Break large pages into small, reusable components. Avoid monolithic files exceeding ~200 lines.
+- **UI & Styling Rules:**
+  - Follow a mobile-first responsive layout.
+  - Use a clean Flat UI aesthetic with solid, high-contrast colors and crisp typography. Avoid generic AI-style purple/blue gradients and heavy drop shadows.
+- **Resilient UI States:** Always implement explicit loading, empty-data, and validation error states for every data-fetching view and form.
+
+## 4. Automated Verification Loop
+- Write or update Feature Tests (`backend/tests/Feature/`) covering: (1) success case, (2) validation error (`422`), and (3) unauthorized access (`403`).
+- Before concluding a task, run `php artisan test` inside `backend/` (for backend changes) and `npm run build` inside `frontend/` (for frontend changes) to verify zero errors.
