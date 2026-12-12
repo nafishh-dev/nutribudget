@@ -97,6 +97,7 @@ class DemoHistorySeeder extends Seeder
                             'protein' => round($food->protein * $servings, 2),
                             'carbs' => round($food->carbs * $servings, 2),
                             'fat' => round($food->fat * $servings, 2),
+                            'fiber' => round($food->fiber * $servings, 2),
                             'cost' => round($food->price * $servings, 2),
                         ]);
                     }

@@ -9,7 +9,7 @@ class DailyLog extends Model
     protected $fillable = [
         'user_id', 'date', 'target_calories', 'target_protein',
         'target_carbs', 'target_fat', 'target_budget',
-        'total_calories', 'total_protein', 'total_carbs', 'total_fat', 'total_cost', 'notes',
+        'total_calories', 'total_protein', 'total_carbs', 'total_fat', 'total_fiber', 'total_cost', 'notes',
     ];
 
     protected $casts = [
@@ -22,6 +22,7 @@ class DailyLog extends Model
         'total_protein' => 'float',
         'total_carbs' => 'float',
         'total_fat' => 'float',
+        'total_fiber' => 'float',
         'total_cost' => 'float',
     ];
 

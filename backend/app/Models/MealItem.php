@@ -8,7 +8,7 @@ class MealItem extends Model
 {
     protected $fillable = [
         'meal_id', 'food_item_id', 'food_name_snapshot',
-        'servings', 'calories', 'protein', 'carbs', 'fat', 'cost',
+        'servings', 'calories', 'protein', 'carbs', 'fat', 'fiber', 'cost',
     ];
 
     protected $casts = [
@@ -17,6 +17,7 @@ class MealItem extends Model
         'protein' => 'float',
         'carbs' => 'float',
         'fat' => 'float',
+        'fiber' => 'float',
         'cost' => 'float',
     ];
 

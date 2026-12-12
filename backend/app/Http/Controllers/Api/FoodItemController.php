@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFoodItemRequest;
+use App\Http\Requests\UpdateFoodItemRequest;
 use App\Models\FoodItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,22 +38,13 @@ class FoodItemController extends Controller
         return response()->json($items);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreFoodItemRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'required|string|max:50',
-            'serving_size' => 'required|numeric|min:0.01',
-            'serving_unit' => 'required|string|max:20',
-            'calories' => 'required|numeric|min:0',
-            'protein' => 'required|numeric|min:0',
-            'carbs' => 'required|numeric|min:0',
-            'fat' => 'required|numeric|min:0',
-            'price' => 'required|numeric|min:0',
-        ]);
+        $validated = $request->validated();
 
         $foodItem = FoodItem::create([
             ...$validated,
+            'fiber' => $validated['fiber'] ?? 0,
             'user_id' => $request->user()->id,
             'is_public' => false,
         ]);
@@ -59,25 +52,9 @@ class FoodItemController extends Controller
         return response()->json($foodItem, 201);
     }
 
-    public function update(Request $request, FoodItem $foodItem): JsonResponse
+    public function update(UpdateFoodItemRequest $request, FoodItem $foodItem): JsonResponse
     {
-        if ($foodItem->user_id !== $request->user()->id) {
-            return response()->json([
-                'message' => 'Anda tidak memiliki izin untuk mengubah makanan ini.',
-            ], 403);
-        }
-
-        $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
-            'category' => 'sometimes|string|max:50',
-            'serving_size' => 'sometimes|numeric|min:0.01',
-            'serving_unit' => 'sometimes|string|max:20',
-            'calories' => 'sometimes|numeric|min:0',
-            'protein' => 'sometimes|numeric|min:0',
-            'carbs' => 'sometimes|numeric|min:0',
-            'fat' => 'sometimes|numeric|min:0',
-            'price' => 'sometimes|numeric|min:0',
-        ]);
+        $validated = $request->validated();
 
         $foodItem->update($validated);
 
@@ -99,3 +76,4 @@ class FoodItemController extends Controller
         ]);
     }
 }
+

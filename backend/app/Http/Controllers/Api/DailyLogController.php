@@ -98,11 +98,12 @@ class DailyLogController extends Controller
                         'food_item_id' => $foodItem?->id,
                         'food_name_snapshot' => $foodItem?->name ?? $sourceItem->food_name_snapshot,
                         'servings' => $servings,
-                        'calories' => round(($foodItem?->calories ?? $sourceItem->calories / max($servings, 0.01)) * $servings, 2),
-                        'protein' => round(($foodItem?->protein ?? $sourceItem->protein / max($servings, 0.01)) * $servings, 2),
-                        'carbs' => round(($foodItem?->carbs ?? $sourceItem->carbs / max($servings, 0.01)) * $servings, 2),
-                        'fat' => round(($foodItem?->fat ?? $sourceItem->fat / max($servings, 0.01)) * $servings, 2),
-                        'cost' => round(($foodItem?->price ?? $sourceItem->cost / max($servings, 0.01)) * $servings, 2),
+                        'calories' => round(($foodItem?->calories ?? ($sourceItem->calories / max($servings, 0.01))) * $servings, 2),
+                        'protein' => round(($foodItem?->protein ?? ($sourceItem->protein / max($servings, 0.01))) * $servings, 2),
+                        'carbs' => round(($foodItem?->carbs ?? ($sourceItem->carbs / max($servings, 0.01))) * $servings, 2),
+                        'fat' => round(($foodItem?->fat ?? ($sourceItem->fat / max($servings, 0.01))) * $servings, 2),
+                        'fiber' => round(($foodItem?->fiber ?? ($sourceItem->fiber / max($servings, 0.01))) * $servings, 2),
+                        'cost' => round(($foodItem?->price ?? ($sourceItem->cost / max($servings, 0.01))) * $servings, 2),
                     ]);
                 }
             }
@@ -143,11 +144,12 @@ class DailyLogController extends Controller
 
             $mealItem->update([
                 'servings' => $servings,
-                'calories' => round(($foodItem?->calories ?? $mealItem->calories / max($currentServings, 0.01)) * $servings, 2),
-                'protein' => round(($foodItem?->protein ?? $mealItem->protein / max($currentServings, 0.01)) * $servings, 2),
-                'carbs' => round(($foodItem?->carbs ?? $mealItem->carbs / max($currentServings, 0.01)) * $servings, 2),
-                'fat' => round(($foodItem?->fat ?? $mealItem->fat / max($currentServings, 0.01)) * $servings, 2),
-                'cost' => round(($foodItem?->price ?? $mealItem->cost / max($currentServings, 0.01)) * $servings, 2),
+                'calories' => round(($foodItem?->calories ?? ($mealItem->calories / max($currentServings, 0.01))) * $servings, 2),
+                'protein' => round(($foodItem?->protein ?? ($mealItem->protein / max($currentServings, 0.01))) * $servings, 2),
+                'carbs' => round(($foodItem?->carbs ?? ($mealItem->carbs / max($currentServings, 0.01))) * $servings, 2),
+                'fat' => round(($foodItem?->fat ?? ($mealItem->fat / max($currentServings, 0.01))) * $servings, 2),
+                'fiber' => round(($foodItem?->fiber ?? ($mealItem->fiber / max($currentServings, 0.01))) * $servings, 2),
+                'cost' => round(($foodItem?->price ?? ($mealItem->cost / max($currentServings, 0.01))) * $servings, 2),
             ]);
 
             return $logService->recalculate($meal->dailyLog);

@@ -61,6 +61,7 @@ class MealController extends Controller
                 'protein' => round($foodItem->protein * $servings, 2),
                 'carbs' => round($foodItem->carbs * $servings, 2),
                 'fat' => round($foodItem->fat * $servings, 2),
+                'fiber' => round($foodItem->fiber * $servings, 2),
                 'cost' => round($foodItem->price * $servings, 2),
             ]);
 
@@ -113,3 +114,4 @@ class MealController extends Controller
         ]);
     }
 }
+

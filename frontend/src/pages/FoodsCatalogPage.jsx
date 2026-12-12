@@ -17,6 +17,7 @@ const EMPTY_FORM = {
   protein: '',
   carbs: '',
   fat: '',
+  fiber: '',
   price: '',
 };
 
@@ -98,6 +99,7 @@ export default function FoodsCatalogPage() {
       protein: String(food.protein),
       carbs: String(food.carbs),
       fat: String(food.fat),
+      fiber: food.fiber !== null && food.fiber !== undefined ? String(food.fiber) : '',
       price: String(food.price),
     });
     setFormErrors({});
@@ -118,6 +120,7 @@ export default function FoodsCatalogPage() {
       protein: Number(form.protein),
       carbs: Number(form.carbs),
       fat: Number(form.fat),
+      fiber: form.fiber === '' || form.fiber === null ? 0 : Number(form.fiber),
       price: Number(form.price),
     };
 
@@ -233,13 +236,14 @@ export default function FoodsCatalogPage() {
       ) : (
         <div className="nb-panel overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse min-w-[720px]">
               <thead>
                 <tr className="border-b border-[#E4E4E7] bg-[#F4F4F5]/70 text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
                   <th className="py-2.5 px-4">Bahan Makanan</th>
                   <th className="py-2.5 px-3">Porsi</th>
                   <th className="py-2.5 px-3 text-right">Kalori</th>
                   <th className="py-2.5 px-3 text-right">Protein</th>
+                  <th className="py-2.5 px-3 text-right">Serat</th>
                   <th className="py-2.5 px-3 text-right">Harga</th>
                   <th className="py-2.5 px-3 text-right">Efisiensi</th>
                   <th className="py-2.5 px-4 text-right">Aksi</th>
@@ -284,6 +288,9 @@ export default function FoodsCatalogPage() {
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num font-semibold text-[#EA580C] whitespace-nowrap">
                         {formatNumber(food.protein, 1)}g
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-mono-num text-[#52525B] whitespace-nowrap">
+                        {formatNumber(food.fiber ?? 0, 1)}g
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">
                         {formatRupiah(food.price)}

@@ -32,6 +32,7 @@ class DailyLogService
                 'total_protein' => 0,
                 'total_carbs' => 0,
                 'total_fat' => 0,
+                'total_fiber' => 0,
                 'total_cost' => 0,
             ]
         );
@@ -50,6 +51,7 @@ class DailyLogService
                 COALESCE(SUM(meal_items.protein), 0) as total_protein,
                 COALESCE(SUM(meal_items.carbs), 0) as total_carbs,
                 COALESCE(SUM(meal_items.fat), 0) as total_fat,
+                COALESCE(SUM(meal_items.fiber), 0) as total_fiber,
                 COALESCE(SUM(meal_items.cost), 0) as total_cost
             ')
             ->first();
@@ -59,9 +61,11 @@ class DailyLogService
             'total_protein' => round((float) $totals->total_protein, 2),
             'total_carbs' => round((float) $totals->total_carbs, 2),
             'total_fat' => round((float) $totals->total_fat, 2),
+            'total_fiber' => round((float) $totals->total_fiber, 2),
             'total_cost' => round((float) $totals->total_cost, 2),
         ]);
 
         return $dailyLog->fresh();
     }
 }
+
