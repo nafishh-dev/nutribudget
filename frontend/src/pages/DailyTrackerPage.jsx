@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Copy, LoaderCircle, Plus, Search, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import AddMealItemModal from '../components/AddMealItemModal';
+import BudgetOptimizerCard from '../components/BudgetOptimizerCard';
 import SmartAdvisorCard from '../components/SmartAdvisorCard';
 import {
   formatDateLong,
@@ -222,6 +223,11 @@ export default function DailyTrackerPage() {
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menambahkan rekomendasi makanan.');
     }
+  };
+
+  const handleBudgetOptimizerApplied = (updatedLog) => {
+    setDailyLog(updatedLog);
+    setAdvisorRefreshTrigger((current) => current + 1);
   };
 
   const mealsByName = useMemo(() => {
@@ -625,6 +631,11 @@ export default function DailyTrackerPage() {
             date={selectedDate}
             refreshTrigger={advisorRefreshTrigger}
             onQuickAdd={handleAdvisorQuickAdd}
+          />
+          <BudgetOptimizerCard
+            date={selectedDate}
+            refreshTrigger={advisorRefreshTrigger}
+            onApplied={handleBudgetOptimizerApplied}
           />
         </div>
       </div>

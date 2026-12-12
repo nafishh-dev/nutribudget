@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AnalyticsController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BudgetOptimizerController;
 use App\Http\Controllers\Api\DailyLogController;
 use App\Http\Controllers\Api\FoodItemController;
 use App\Http\Controllers\Api\MealController;
@@ -29,9 +30,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/daily-logs/{date}', [DailyLogController::class, 'show']);
     Route::get('/daily-logs/{date}/advisor', [DailyLogController::class, 'advisor']);
     Route::post('/daily-logs/{date}/copy-from', [DailyLogController::class, 'copyFrom']);
+    Route::post('/advisor/optimize-budget', BudgetOptimizerController::class);
 
     // Meal items
     Route::post('/meals/items', [MealController::class, 'addItem']);
+    Route::post('/meals/batch-items', [MealController::class, 'batchItems']);
     Route::delete('/meals/items/{mealItem}', [MealController::class, 'removeItem']);
     Route::patch('/meal-items/{mealItem}', [DailyLogController::class, 'updateItem']);
 
