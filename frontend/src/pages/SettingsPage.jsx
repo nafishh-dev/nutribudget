@@ -66,7 +66,7 @@ export default function SettingsPage() {
           Pengaturan Target Harian
         </h1>
         <p className="text-xs text-[#71717A] mt-0.5">
-          Target baru otomatis menjadi acuan untuk catatan harian berikutnya.
+          Target baru diterapkan pada catatan hari ini dan berikutnya.
         </p>
       </div>
 

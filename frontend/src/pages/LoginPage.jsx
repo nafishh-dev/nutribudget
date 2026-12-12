@@ -31,7 +31,7 @@ export default function LoginPage() {
   };
 
   const fillDemo = () => {
-    setForm({ email: 'demo@nutribudget.test', password: 'password123' });
+    setForm({ email: 'demo@nutribudget.test', password: 'password' });
     setErrors({});
     setGeneralError('');
   };
@@ -107,7 +107,7 @@ export default function LoginPage() {
                   value={form.email}
                   onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder="nama@email.com"
-                  className="nb-input pl-9"
+                  className="nb-input !pl-10"
                 />
               </div>
               {errors.email && <p className="mt-1 text-xs text-[#DC2626]">{errors.email[0]}</p>}
@@ -127,7 +127,7 @@ export default function LoginPage() {
                   value={form.password}
                   onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                   placeholder="Minimal 6 karakter"
-                  className="nb-input pl-9"
+                  className="nb-input !pl-10"
                 />
               </div>
               {errors.password && (

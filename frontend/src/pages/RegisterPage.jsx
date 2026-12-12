@@ -112,7 +112,7 @@ export default function RegisterPage() {
                   value={form.name}
                   onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Nama Anda"
-                  className="nb-input pl-9"
+                  className="nb-input !pl-10"
                 />
               </div>
               {errors.name && <p className="mt-1 text-xs text-[#DC2626]">{errors.name[0]}</p>}
@@ -132,7 +132,7 @@ export default function RegisterPage() {
                   value={form.email}
                   onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder="nama@email.com"
-                  className="nb-input pl-9"
+                  className="nb-input !pl-10"
                 />
               </div>
               {errors.email && <p className="mt-1 text-xs text-[#DC2626]">{errors.email[0]}</p>}
@@ -153,7 +153,7 @@ export default function RegisterPage() {
                   value={form.password}
                   onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                   placeholder="Minimal 6 karakter"
-                  className="nb-input pl-9"
+                  className="nb-input !pl-10"
                 />
               </div>
               {errors.password && (

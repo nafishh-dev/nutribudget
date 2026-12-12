@@ -77,6 +77,50 @@ class DailyLogFeaturesTest extends TestCase
             ->assertJsonPath('recommendations', []);
     }
 
+    public function test_updating_targets_updates_current_and_future_logs_but_preserves_past_snapshots(): void
+    {
+        $user = User::factory()->create();
+        $yesterday = $this->createDailyLog($user, now()->subDay()->toDateString());
+        $today = $this->createDailyLog($user, now()->toDateString());
+        $tomorrow = $this->createDailyLog($user, now()->addDay()->toDateString());
+
+        $otherUserLog = $this->createDailyLog(
+            User::factory()->create(),
+            now()->toDateString(),
+        );
+
+        $previousTargets = [
+            'target_calories' => 2000,
+            'target_protein' => 150,
+            'target_carbs' => 200,
+            'target_fat' => 65,
+            'target_budget' => 500,
+        ];
+        $updatedTargets = [
+            'target_calories' => 1800,
+            'target_protein' => 120,
+            'target_carbs' => 190,
+            'target_fat' => 60,
+            'target_budget' => 20000,
+        ];
+
+        $this->actingAs($user)
+            ->putJson('/api/me/targets', [
+                'daily_calorie_target' => $updatedTargets['target_calories'],
+                'daily_protein_target' => $updatedTargets['target_protein'],
+                'daily_carbs_target' => $updatedTargets['target_carbs'],
+                'daily_fat_target' => $updatedTargets['target_fat'],
+                'daily_budget_target' => $updatedTargets['target_budget'],
+            ])
+            ->assertOk()
+            ->assertJsonPath('user.daily_budget_target', $updatedTargets['target_budget']);
+
+        $this->assertDatabaseHas('daily_logs', array_merge(['id' => $today->id], $updatedTargets));
+        $this->assertDatabaseHas('daily_logs', array_merge(['id' => $tomorrow->id], $updatedTargets));
+        $this->assertDatabaseHas('daily_logs', array_merge(['id' => $yesterday->id], $previousTargets));
+        $this->assertDatabaseHas('daily_logs', array_merge(['id' => $otherUserLog->id], $previousTargets));
+    }
+
     public function test_copy_from_uses_latest_food_values_and_recalculates_daily_totals(): void
     {
         $user = User::factory()->create();

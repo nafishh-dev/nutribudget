@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -77,7 +78,21 @@ class AuthController extends Controller
         ]);
 
         $user = $request->user();
-        $user->update($validated);
+
+        DB::transaction(function () use ($user, $validated): void {
+            $user->update($validated);
+            $user->refresh();
+
+            $user->dailyLogs()
+                ->where('date', '>=', now()->toDateString())
+                ->update([
+                    'target_calories' => $user->daily_calorie_target,
+                    'target_protein' => $user->daily_protein_target,
+                    'target_carbs' => $user->daily_carbs_target,
+                    'target_fat' => $user->daily_fat_target,
+                    'target_budget' => $user->daily_budget_target,
+                ]);
+        });
 
         return response()->json([
             'message' => 'Target berhasil diperbarui.',
