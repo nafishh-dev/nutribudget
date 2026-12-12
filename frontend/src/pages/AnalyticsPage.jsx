@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 import { Award, Scale } from 'lucide-react';
 import api from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import {
   formatDateShort,
   formatNumber,
@@ -44,22 +44,27 @@ export default function AnalyticsPage() {
   });
   const [savingWeight, setSavingWeight] = useState(false);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [summaryRes, weightRes] = await Promise.all([
-        api.get('/analytics/summary', { params: { days } }),
-        api.get('/weight-logs'),
-      ]);
-      setSummary(summaryRes.data);
-      setWeightLogs(weightRes.data);
-    } catch {
-      setError('Gagal memuat data analitik.');
-    } finally {
-      setLoading(false);
-    }
-  }, [days]);
+  const fetchData = useCallback(
+    () =>
+      Promise.resolve()
+        .then(() =>
+          Promise.all([
+            api.get('/analytics/summary', { params: { days } }),
+            api.get('/weight-logs'),
+          ])
+        )
+        .then(([summaryRes, weightRes]) => {
+          setSummary(summaryRes.data);
+          setWeightLogs(weightRes.data);
+        })
+        .catch(() => {
+          setError('Gagal memuat data analitik.');
+        })
+        .finally(() => {
+          setLoading(false);
+        }),
+    [days]
+  );
 
   useEffect(() => {
     fetchData();
@@ -135,7 +140,11 @@ export default function AnalyticsPage() {
             <button
               key={opt.value}
               type="button"
-              onClick={() => setDays(opt.value)}
+              onClick={() => {
+                setLoading(true);
+                setError('');
+                setDays(opt.value);
+              }}
               className={`min-h-[38px] px-3.5 rounded-[4px] border text-xs font-medium transition-colors cursor-pointer ${
                 days === opt.value
                   ? 'bg-[#09090B] text-white border-[#09090B]'

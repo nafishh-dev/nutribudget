@@ -1,36 +1,27 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useState } from 'react';
 import { CheckCircle2, Save } from 'lucide-react';
 import api from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function SettingsPage() {
-  const { user, setUser } = useAuth();
+  const { user } = useAuth();
+  return <SettingsForm key={user?.id ?? 'no-user'} user={user} />;
+}
 
-  const [form, setForm] = useState({
-    daily_calorie_target: '',
-    daily_protein_target: '',
-    daily_carbs_target: '',
-    daily_fat_target: '',
-    daily_budget_target: '',
-    current_weight: '',
-    target_weight: '',
-  });
+function SettingsForm({ user }) {
+  const { setUser } = useAuth();
+  const [form, setForm] = useState(() => ({
+    daily_calorie_target: user ? String(user.daily_calorie_target ?? 2000) : '',
+    daily_protein_target: user ? String(user.daily_protein_target ?? 150) : '',
+    daily_carbs_target: user ? String(user.daily_carbs_target ?? 200) : '',
+    daily_fat_target: user ? String(user.daily_fat_target ?? 65) : '',
+    daily_budget_target: user ? String(user.daily_budget_target ?? 50000) : '',
+    current_weight: user?.current_weight != null ? String(user.current_weight) : '',
+    target_weight: user?.target_weight != null ? String(user.target_weight) : '',
+  }));
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!user) return;
-    setForm({
-      daily_calorie_target: String(user.daily_calorie_target ?? 2000),
-      daily_protein_target: String(user.daily_protein_target ?? 150),
-      daily_carbs_target: String(user.daily_carbs_target ?? 200),
-      daily_fat_target: String(user.daily_fat_target ?? 65),
-      daily_budget_target: String(user.daily_budget_target ?? 50000),
-      current_weight: user.current_weight != null ? String(user.current_weight) : '',
-      target_weight: user.target_weight != null ? String(user.target_weight) : '',
-    });
-  }, [user]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

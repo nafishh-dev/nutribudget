@@ -14,7 +14,7 @@ export default function AddMealItemModal({
   onSuccess,
 }) {
   const [foods, setFoods] = useState([]);
-  const [loadingFoods, setLoadingFoods] = useState(false);
+  const [loadingFoods, setLoadingFoods] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedFoodId, setSelectedFoodId] = useState(null);
   const [mealName, setMealName] = useState(initialMealName);
@@ -23,20 +23,13 @@ export default function AddMealItemModal({
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!isOpen) return;
-    setMealName(initialMealName);
-    setServings('1');
-    setSearch('');
-    setError('');
-
     let active = true;
-    setLoadingFoods(true);
     api
       .get('/food-items', { params: { sort: 'best_protein_value' } })
       .then(({ data }) => {
         if (!active) return;
         setFoods(data);
-        if (data.length > 0 && !selectedFoodId) {
+        if (data.length > 0) {
           setSelectedFoodId(data[0].id);
         }
       })
@@ -50,7 +43,7 @@ export default function AddMealItemModal({
     return () => {
       active = false;
     };
-  }, [isOpen, initialMealName]);
+  }, []);
 
   const filteredFoods = useMemo(() => {
     const q = search.trim().toLowerCase();

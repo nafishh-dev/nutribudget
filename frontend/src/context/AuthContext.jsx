@@ -1,31 +1,34 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api, { TOKEN_KEY } from '../api/client';
-
-const AuthContext = createContext(null);
+import AuthContext from './AuthContextValue';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_KEY)));
 
-  const fetchMe = useCallback(async () => {
+  const fetchMe = useCallback(() => {
     const storedToken = localStorage.getItem(TOKEN_KEY);
     if (!storedToken) {
-      setUser(null);
-      setLoading(false);
-      return;
+      return Promise.resolve().then(() => {
+        setUser(null);
+        setLoading(false);
+      });
     }
 
-    try {
-      const { data } = await api.get('/me');
-      setUser(data);
-    } catch {
-      localStorage.removeItem(TOKEN_KEY);
-      setToken(null);
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
+    return Promise.resolve()
+      .then(() => api.get('/me'))
+      .then(({ data }) => {
+        setUser(data);
+      })
+      .catch(() => {
+        localStorage.removeItem(TOKEN_KEY);
+        setToken(null);
+        setUser(null);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -77,12 +80,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider');
-  }
-  return ctx;
 }

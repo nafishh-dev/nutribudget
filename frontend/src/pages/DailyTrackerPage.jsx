@@ -4,6 +4,7 @@ import api from '../api/client';
 import AddMealItemModal from '../components/AddMealItemModal';
 import BudgetOptimizerCard from '../components/BudgetOptimizerCard';
 import SmartAdvisorCard from '../components/SmartAdvisorCard';
+import { WeeklyProteinSummaryCard } from '../components/WeeklyProteinSummaryCard';
 import {
   formatDateLong,
   formatNumber,
@@ -56,7 +57,7 @@ export default function DailyTrackerPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copyingMenu, setCopyingMenu] = useState(false);
-  const [advisorRefreshTrigger, setAdvisorRefreshTrigger] = useState(0);
+  const [dataRefreshTrigger, setDataRefreshTrigger] = useState(0);
   const [servingsDrafts, setServingsDrafts] = useState({});
   const [updatingItemId, setUpdatingItemId] = useState(null);
   const updatingItemRef = useRef(null);
@@ -68,24 +69,46 @@ export default function DailyTrackerPage() {
   const [quickServings, setQuickServings] = useState('1');
   const [quickSubmitting, setQuickSubmitting] = useState(false);
   const foodSelectRef = useRef(null);
+  const refreshTrackerData = useCallback(() => {
+    setDataRefreshTrigger((current) => current + 1);
+  }, []);
 
   // Search modal fallback
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMealName, setModalMealName] = useState('Sarapan');
   const [deletingId, setDeletingId] = useState(null);
 
-  const fetchDailyLog = useCallback(async (dateStr) => {
+  const fetchDailyLog = useCallback(
+    (dateStr) =>
+      Promise.resolve()
+        .then(() => api.get(`/daily-logs/${dateStr}`))
+        .then(({ data }) => {
+          setDailyLog(data);
+        })
+        .catch((err) => {
+          setError(err.response?.data?.message || 'Gagal memuat catatan harian.');
+        })
+        .finally(() => {
+          setLoading(false);
+        }),
+    []
+  );
+
+  const reloadDailyLog = useCallback(
+    (dateStr) => {
+      setLoading(true);
+      setError('');
+      return fetchDailyLog(dateStr);
+    },
+    [fetchDailyLog]
+  );
+
+  const handleDateChange = (dateStr) => {
+    if (dateStr === selectedDate) return;
     setLoading(true);
     setError('');
-    try {
-      const { data } = await api.get(`/daily-logs/${dateStr}`);
-      setDailyLog(data);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Gagal memuat catatan harian.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    setSelectedDate(dateStr);
+  };
 
   useEffect(() => {
     fetchDailyLog(selectedDate);
@@ -132,7 +155,7 @@ export default function DailyTrackerPage() {
       });
       setDailyLog(data.daily_log);
       setQuickServings('1');
-      setAdvisorRefreshTrigger((current) => current + 1);
+      refreshTrackerData();
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal mencatat makanan.');
     } finally {
@@ -150,7 +173,7 @@ export default function DailyTrackerPage() {
     try {
       const { data } = await api.delete(`/meals/items/${itemId}`);
       setDailyLog(data.daily_log);
-      setAdvisorRefreshTrigger((current) => current + 1);
+      refreshTrackerData();
     } catch {
       setError('Gagal menghapus item makanan.');
     } finally {
@@ -163,8 +186,8 @@ export default function DailyTrackerPage() {
     setError('');
     try {
       await api.post(`/daily-logs/${selectedDate}/copy-from`);
-      await fetchDailyLog(selectedDate);
-      setAdvisorRefreshTrigger((current) => current + 1);
+      await reloadDailyLog(selectedDate);
+      refreshTrackerData();
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menyalin menu kemarin.');
     } finally {
@@ -199,8 +222,8 @@ export default function DailyTrackerPage() {
         delete next[item.id];
         return next;
       });
-      await fetchDailyLog(selectedDate);
-      setAdvisorRefreshTrigger((current) => current + 1);
+      await reloadDailyLog(selectedDate);
+      refreshTrackerData();
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal memperbarui jumlah porsi.');
     } finally {
@@ -219,7 +242,7 @@ export default function DailyTrackerPage() {
         servings: recommendation.suggested_servings,
       });
       setDailyLog(data.daily_log);
-      setAdvisorRefreshTrigger((current) => current + 1);
+      refreshTrackerData();
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menambahkan rekomendasi makanan.');
     }
@@ -227,7 +250,7 @@ export default function DailyTrackerPage() {
 
   const handleBudgetOptimizerApplied = (updatedLog) => {
     setDailyLog(updatedLog);
-    setAdvisorRefreshTrigger((current) => current + 1);
+    refreshTrackerData();
   };
 
   const mealsByName = useMemo(() => {
@@ -264,7 +287,7 @@ export default function DailyTrackerPage() {
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setSelectedDate(todayStr)}
+            onClick={() => handleDateChange(todayStr)}
             className={`min-h-[36px] px-3 rounded-[4px] border text-xs font-medium transition-colors cursor-pointer ${
               selectedDate === todayStr
                 ? 'bg-[#09090B] text-white border-[#09090B]'
@@ -275,7 +298,7 @@ export default function DailyTrackerPage() {
           </button>
           <button
             type="button"
-            onClick={() => setSelectedDate(yesterdayStr)}
+            onClick={() => handleDateChange(yesterdayStr)}
             className={`min-h-[36px] px-3 rounded-[4px] border text-xs font-medium transition-colors cursor-pointer ${
               selectedDate === yesterdayStr
                 ? 'bg-[#09090B] text-white border-[#09090B]'
@@ -290,7 +313,7 @@ export default function DailyTrackerPage() {
               type="date"
               aria-label="Pilih tanggal"
               value={selectedDate}
-              onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+              onChange={(e) => e.target.value && handleDateChange(e.target.value)}
               className="min-h-[36px] pl-8 pr-2.5 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] text-xs font-mono-num font-medium text-[#09090B] focus:outline-none focus:border-[#09090B]"
             />
           </div>
@@ -318,6 +341,11 @@ export default function DailyTrackerPage() {
           {error}
         </div>
       )}
+
+      <WeeklyProteinSummaryCard
+        endDate={selectedDate}
+        refreshTrigger={dataRefreshTrigger}
+      />
 
       {/* Asymmetric Split-Pane Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -629,27 +657,30 @@ export default function DailyTrackerPage() {
           </aside>
           <SmartAdvisorCard
             date={selectedDate}
-            refreshTrigger={advisorRefreshTrigger}
+            refreshTrigger={dataRefreshTrigger}
             onQuickAdd={handleAdvisorQuickAdd}
           />
           <BudgetOptimizerCard
+            key={`${selectedDate}:${dataRefreshTrigger}`}
             date={selectedDate}
-            refreshTrigger={advisorRefreshTrigger}
+            refreshTrigger={dataRefreshTrigger}
             onApplied={handleBudgetOptimizerApplied}
           />
         </div>
       </div>
 
-      <AddMealItemModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        date={selectedDate}
-        initialMealName={modalMealName}
-        onSuccess={(updatedLog) => {
-          setDailyLog(updatedLog);
-          setAdvisorRefreshTrigger((current) => current + 1);
-        }}
-      />
+      {modalOpen && (
+        <AddMealItemModal
+          isOpen
+          onClose={() => setModalOpen(false)}
+          date={selectedDate}
+          initialMealName={modalMealName}
+          onSuccess={(updatedLog) => {
+            setDailyLog(updatedLog);
+            refreshTrackerData();
+          }}
+        />
+      )}
     </div>
   );
 }

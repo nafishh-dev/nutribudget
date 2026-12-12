@@ -2,8 +2,8 @@ import { Award, RefreshCw, Zap } from 'lucide-react';
 import { useWeeklyProteinSummary } from '../hooks/useWeeklyProteinSummary';
 import { formatNumber, formatRupiah, formatDateShort } from '../utils/format';
 
-export function WeeklyProteinSummaryCard({ endDate = null }) {
-  const { data, loading, error, refetch } = useWeeklyProteinSummary(endDate);
+export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 }) {
+  const { data, loading, error, refetch } = useWeeklyProteinSummary(endDate, refreshTrigger);
 
   if (loading) {
     return (

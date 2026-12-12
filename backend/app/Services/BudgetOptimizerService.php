@@ -61,6 +61,11 @@ class BudgetOptimizerService
             $proteinDeficitRatio = $remainingProtein / max(1.0, (float) $log->target_protein);
             $fiberDeficitRatio = $remainingFiber / max(1.0, $fiberTarget);
             $ratioTotal = $proteinDeficitRatio + $fiberDeficitRatio;
+
+            if ($ratioTotal <= 0.0) {
+                return $this->emptyResult($summary, 'Target protein dan serat harian sudah tercapai.');
+            }
+
             $proteinWeight = $proteinDeficitRatio / $ratioTotal;
             $fiberWeight = $fiberDeficitRatio / $ratioTotal;
         } else {

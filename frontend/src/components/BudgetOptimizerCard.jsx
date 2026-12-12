@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Calculator, LoaderCircle } from 'lucide-react';
 import api from '../api/client';
 import { formatNumber, formatRupiah } from '../utils/format';
@@ -9,22 +9,18 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
   const [mealType, setMealType] = useState('Sarapan');
   const [maxItems, setMaxItems] = useState(3);
   const [resultState, setResultState] = useState(null);
-  const [error, setError] = useState('');
+  const [errorState, setErrorState] = useState({ key: '', message: '' });
   const [calculating, setCalculating] = useState(false);
   const [applying, setApplying] = useState(false);
   const resultKey = `${date}:${mealType}:${maxItems}:${refreshTrigger}`;
   const result = resultState?.key === resultKey ? resultState.data : null;
   const message = resultState?.key === resultKey ? resultState.message : '';
-
-  useEffect(() => {
-    setResultState(null);
-    setError('');
-  }, [date, refreshTrigger]);
+  const error = errorState.key === resultKey ? errorState.message : '';
 
   const handleCalculate = async () => {
     const requestKey = resultKey;
     setCalculating(true);
-    setError('');
+    setErrorState({ key: requestKey, message: '' });
     try {
       const { data } = await api.post('/advisor/optimize-budget', {
         date,
@@ -33,7 +29,10 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
       });
       setResultState({ key: requestKey, data: data.data, message: data.message });
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menghitung kombinasi bahan.');
+      setErrorState({
+        key: requestKey,
+        message: err.response?.data?.message || 'Gagal menghitung kombinasi bahan.',
+      });
     } finally {
       setCalculating(false);
     }
@@ -42,8 +41,9 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
   const handleApply = async () => {
     if (!result?.items?.length) return;
 
+    const requestKey = resultKey;
     setApplying(true);
-    setError('');
+    setErrorState({ key: requestKey, message: '' });
     try {
       const { data } = await api.post('/meals/batch-items', {
         date,
@@ -55,7 +55,10 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
       });
       onApplied(data.data.daily_log);
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal menerapkan rekomendasi ke jadwal makan.');
+      setErrorState({
+        key: requestKey,
+        message: err.response?.data?.message || 'Gagal menerapkan rekomendasi ke jadwal makan.',
+      });
     } finally {
       setApplying(false);
     }
@@ -83,7 +86,7 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
               value={mealType}
               onChange={(event) => {
                 setMealType(event.target.value);
-                setError('');
+                setErrorState({ key: '', message: '' });
               }}
               className="w-full min-h-[34px] px-2 rounded-[4px] border border-zinc-200 bg-white text-xs text-zinc-900 focus:outline-none focus:border-zinc-900"
             >
@@ -101,7 +104,7 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
               value={maxItems}
               onChange={(event) => {
                 setMaxItems(Number(event.target.value));
-                setError('');
+                setErrorState({ key: '', message: '' });
               }}
               className="w-full min-h-[34px] px-2 rounded-[4px] border border-zinc-200 bg-white text-xs font-mono-num text-zinc-900 focus:outline-none focus:border-zinc-900"
             >

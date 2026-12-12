@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Award, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import api from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import useDebounce from '../hooks/useDebounce';
 import { formatNumber, formatRupiah } from '../utils/format';
 

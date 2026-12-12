@@ -79,6 +79,48 @@ class BudgetOptimizerTest extends TestCase
         }
     }
 
+    public function test_optimizer_handles_zero_daily_budget_and_zero_protein_target(): void
+    {
+        $noBudgetUser = User::factory()->create();
+        $this->createDailyLog($noBudgetUser, [
+            'target_budget' => 0,
+            'total_cost' => 0,
+            'target_protein' => 0,
+        ]);
+        $this->createFoodItem($noBudgetUser, ['price' => 10]);
+
+        $this->actingAs($noBudgetUser)
+            ->postJson('/api/advisor/optimize-budget', [
+                'date' => '2026-12-12',
+                'daily_fiber_target' => 25,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.remaining_budget', 0)
+            ->assertJsonPath('data.items', []);
+
+        $zeroProteinUser = User::factory()->create();
+        $this->createDailyLog($zeroProteinUser, [
+            'target_budget' => 100,
+            'target_protein' => 0,
+            'total_protein' => 0,
+        ]);
+        $this->createFoodItem($zeroProteinUser, [
+            'protein' => 0,
+            'fiber' => 10,
+            'price' => 50,
+        ]);
+
+        $this->actingAs($zeroProteinUser)
+            ->postJson('/api/advisor/optimize-budget', [
+                'date' => '2026-12-12',
+                'daily_fiber_target' => 25,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.total_protein', 0)
+            ->assertJsonPath('data.total_fiber', 20)
+            ->assertJsonPath('data.items.0.servings', 2);
+    }
+
     public function test_optimizer_validates_date_meal_type_and_max_items(): void
     {
         $user = User::factory()->create();
