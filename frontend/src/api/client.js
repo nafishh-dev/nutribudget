@@ -2,8 +2,12 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'nutribudget_token';
 
+const apiBaseUrl = (
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
+).replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api',
+  baseURL: apiBaseUrl,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',

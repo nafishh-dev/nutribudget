@@ -1,0 +1,10 @@
+.git
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/vendor
+**/dist
+**/.phpunit.result.cache
+backend/storage
+backend/database/*.sqlite
