@@ -8,6 +8,7 @@ const apiBaseUrl = (
 
 const api = axios.create({
   baseURL: apiBaseUrl,
+  timeout: 30000,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
@@ -25,15 +26,52 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+const applyFriendlyErrorMessage = (error, message) => {
+  error.message = message;
+  const existingData =
+    typeof error.response?.data === 'object' && error.response.data !== null
+      ? error.response.data
+      : {};
+
+  error.response = {
+    ...(error.response || {}),
+    data: {
+      ...existingData,
+      message,
+    },
+  };
+};
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+
+    if (status === 401) {
       localStorage.removeItem(TOKEN_KEY);
       if (window.location.pathname !== '/login') {
         window.location.replace('/login');
       }
+      return Promise.reject(error);
     }
+
+    if (error.code === 'ECONNABORTED') {
+      applyFriendlyErrorMessage(
+        error,
+        'Koneksi ke server melebihi batas waktu. Silakan coba beberapa saat lagi.'
+      );
+    } else if (status === 429) {
+      applyFriendlyErrorMessage(
+        error,
+        'Terlalu banyak percobaan dalam waktu singkat. Silakan tunggu sebentar lalu coba lagi.'
+      );
+    } else if (status >= 500) {
+      applyFriendlyErrorMessage(
+        error,
+        'Terjadi gangguan pada server. Silakan coba beberapa saat lagi.'
+      );
+    }
+
     return Promise.reject(error);
   }
 );

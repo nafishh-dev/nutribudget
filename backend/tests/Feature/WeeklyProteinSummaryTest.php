@@ -133,6 +133,29 @@ class WeeklyProteinSummaryTest extends TestCase
             ->assertJsonPath('data.total_cost', 10000);
     }
 
+    public function test_weekly_protein_summary_uses_wib_timezone_at_0030_wib(): void
+    {
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+
+        $user = User::factory()->create();
+        // 2026-12-12 17:30:00 UTC === 2026-12-13 00:30:00 WIB
+        Carbon::setTestNow(Carbon::create(2026, 12, 12, 17, 30, 0, 'UTC'));
+
+        try {
+            $this->createDailyLog($user, '2026-12-13', ['total_protein' => 55, 'total_cost' => 11000]);
+
+            $this->actingAs($user)
+                ->getJson('/api/analytics/weekly-protein-summary')
+                ->assertOk()
+                ->assertJsonPath('data.start_date', '2026-12-07')
+                ->assertJsonPath('data.end_date', '2026-12-13')
+                ->assertJsonPath('data.logged_days', 1)
+                ->assertJsonPath('data.total_protein', 55);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
     private function createDailyLog(User $user, string $date, array $attributes = []): DailyLog
     {
         return DailyLog::create(array_merge([

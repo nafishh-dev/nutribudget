@@ -10,8 +10,8 @@ use App\Http\Controllers\Api\WeightLogController;
 use Illuminate\Support\Facades\Route;
 
 // Public auth routes
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 // Protected API routes (Sanctum Bearer token)
 Route::middleware('auth:sanctum')->group(function () {
@@ -30,7 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/daily-logs/{date}', [DailyLogController::class, 'show']);
     Route::get('/daily-logs/{date}/advisor', [DailyLogController::class, 'advisor']);
     Route::post('/daily-logs/{date}/copy-from', [DailyLogController::class, 'copyFrom']);
-    Route::post('/advisor/optimize-budget', BudgetOptimizerController::class);
+    Route::post('/advisor/optimize-budget', BudgetOptimizerController::class)->middleware('throttle:20,1');
 
     // Meal items
     Route::post('/meals/items', [MealController::class, 'addItem']);

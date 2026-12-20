@@ -32,7 +32,7 @@ class AnalyticsController extends Controller
         $user = $request->user();
         $days = max(1, min(90, (int) $request->input('days', 7)));
 
-        $endDate = Carbon::today();
+        $endDate = Carbon::today(config('app.timezone', 'Asia/Jakarta'));
         $startDate = (clone $endDate)->subDays($days - 1);
 
         $summary = DB::table('daily_logs')
