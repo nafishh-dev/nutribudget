@@ -2,12 +2,23 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'nutribudget_token';
 
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+
+if (import.meta.env.PROD && !configuredApiBaseUrl) {
+  throw new Error(
+    'VITE_API_BASE_URL must be set to the HTTPS backend API URL in production.'
+  );
+}
+
 const apiBaseUrl = (
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
+  configuredApiBaseUrl || 'http://127.0.0.1:8000/api'
 ).replace(/\/+$/, '');
+const normalizedApiBaseUrl = /\/api$/i.test(apiBaseUrl)
+  ? apiBaseUrl
+  : `${apiBaseUrl}/api`;
 
 const api = axios.create({
-  baseURL: apiBaseUrl,
+  baseURL: normalizedApiBaseUrl,
   timeout: 30000,
   headers: {
     Accept: 'application/json',

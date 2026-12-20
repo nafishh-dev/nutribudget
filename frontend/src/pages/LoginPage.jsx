@@ -142,13 +142,18 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-5 pt-4 border-t border-[#E4E4E7] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <button
-              type="button"
-              onClick={fillDemo}
-              className="font-medium text-[#EA580C] hover:underline text-left cursor-pointer"
-            >
-              Isi akun demo (demo@nutribudget.test)
-            </button>
+            <div>
+              <button
+                type="button"
+                onClick={fillDemo}
+                className="font-medium text-[#EA580C] hover:underline text-left cursor-pointer"
+              >
+                Isi akun demo (demo@nutribudget.test)
+              </button>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#71717A]">
+                Sandbox publik bersama. Jangan simpan data pribadi atau sensitif.
+              </p>
+            </div>
             <span className="text-[#52525B]">
               Belum punya akun?{' '}
               <Link to="/register" className="font-semibold text-[#EA580C] hover:underline">

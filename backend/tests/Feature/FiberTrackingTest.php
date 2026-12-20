@@ -176,6 +176,51 @@ class FiberTrackingTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_demo_user_can_manage_private_food_but_cannot_mutate_public_catalog_food(): void
+    {
+        $demoUser = User::factory()->create([
+            'email' => 'demo@nutribudget.test',
+        ]);
+        $privateFood = $this->createFoodItem($demoUser);
+        $publicFood = FoodItem::create([
+            'user_id' => null,
+            'name' => 'System Food',
+            'category' => 'Other',
+            'serving_size' => 100,
+            'serving_unit' => 'g',
+            'calories' => 100,
+            'protein' => 10,
+            'carbs' => 10,
+            'fat' => 5,
+            'fiber' => 2,
+            'price' => 5000,
+            'is_public' => true,
+        ]);
+
+        $this->actingAs($demoUser)
+            ->patchJson("/api/food-items/{$publicFood->id}", ['name' => 'Changed System Food'])
+            ->assertForbidden();
+
+        $this->actingAs($demoUser)
+            ->deleteJson("/api/food-items/{$publicFood->id}")
+            ->assertForbidden();
+
+        $this->actingAs($demoUser)
+            ->patchJson("/api/food-items/{$privateFood->id}", ['name' => 'Updated Private Food'])
+            ->assertOk()
+            ->assertJsonPath('name', 'Updated Private Food');
+
+        $this->actingAs($demoUser)
+            ->deleteJson("/api/food-items/{$privateFood->id}")
+            ->assertOk();
+
+        $this->assertDatabaseHas('food_items', [
+            'id' => $publicFood->id,
+            'name' => 'System Food',
+            'is_public' => true,
+        ]);
+    }
+
     private function foodItemPayload(): array
     {
         return [
