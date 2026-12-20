@@ -261,7 +261,7 @@ export default function AnalyticsPage() {
         </div>
         <div className="px-4 py-3">
           <p className="text-xs text-[#52525B]">Rata-rata Cost / g Protein</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#EA580C]">
+          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#C2410C]">
             {summaryMetrics.averageCostPerProtein
               ? formatRupiah(summaryMetrics.averageCostPerProtein)
               : '—'}
@@ -336,7 +336,7 @@ export default function AnalyticsPage() {
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tick={{ fontSize: 11, fill: '#EA580C' }}
+                    tick={{ fontSize: 11, fill: '#C2410C' }}
                   />
                   <Tooltip
                     formatter={(val, name) => [
@@ -372,7 +372,7 @@ export default function AnalyticsPage() {
         <div className="lg:col-span-2 nb-panel p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[#09090B] flex items-center gap-1.5">
-              <Scale className="w-4 h-4 text-[#EA580C]" />
+              <Scale className="w-4 h-4 text-[#C2410C]" />
               <span>Progres Berat Badan</span>
             </h2>
             <p className="text-xs font-mono-num text-[#71717A]">
@@ -381,7 +381,7 @@ export default function AnalyticsPage() {
                 {user?.current_weight ? `${formatNumber(user.current_weight, 1)} kg` : '—'}
               </strong>{' '}
               · Target:{' '}
-              <strong className="text-[#EA580C]">
+              <strong className="text-[#C2410C]">
                 {user?.target_weight ? `${formatNumber(user.target_weight, 1)} kg` : '—'}
               </strong>
             </p>
@@ -494,7 +494,7 @@ export default function AnalyticsPage() {
         <div className="nb-panel overflow-hidden flex flex-col">
           <div className="px-4 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/60">
             <h2 className="text-sm font-semibold text-[#09090B] flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-[#EA580C]" />
+              <Award className="w-4 h-4 text-[#C2410C]" />
               <span>Top 5 Sumber Protein Hemat</span>
             </h2>
             <p className="text-[11px] text-[#71717A] mt-0.5">Gram protein per Rp 1.000</p>
@@ -512,7 +512,7 @@ export default function AnalyticsPage() {
                   <span
                     className={`h-6 w-6 rounded-[3px] text-[11px] font-mono-num font-semibold flex items-center justify-center shrink-0 ${
                       idx === 0
-                        ? 'bg-[#EA580C] text-white'
+                        ? 'bg-[#C2410C] text-white'
                         : 'bg-[#FFFFFF] border border-[#E4E4E7] text-[#09090B]'
                     }`}
                   >
@@ -526,7 +526,7 @@ export default function AnalyticsPage() {
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-mono-num font-semibold text-[#EA580C] shrink-0">
+                <span className="text-xs font-mono-num font-semibold text-[#C2410C] shrink-0">
                   {formatNumber(toFiniteNumber(food.protein_per_1k), 1)}g/1rb
                 </span>
               </li>

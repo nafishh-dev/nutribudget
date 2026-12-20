@@ -376,7 +376,7 @@ export default function DailyTrackerPage() {
                   setModalMealName(quickMeal);
                   setModalOpen(true);
                 }}
-                className="text-xs font-medium text-[#EA580C] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-medium text-[#C2410C] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Search className="w-3 h-3" />
                 <span>Cari di katalog</span>
@@ -458,7 +458,7 @@ export default function DailyTrackerPage() {
                 </span>
                 <div className="flex items-center gap-3">
                   <span>{formatNumber(selectedQuickFood.calories * quickServingsNum, 0)} kkal</span>
-                  <span className="text-[#EA580C] font-semibold">
+                  <span className="text-[#C2410C] font-semibold">
                     {formatNumber(selectedQuickFood.protein * quickServingsNum, 1)}g P
                   </span>
                   <span>{formatNumber(selectedQuickFood.carbs * quickServingsNum, 1)}g K</span>
@@ -493,7 +493,7 @@ export default function DailyTrackerPage() {
                         <h2 className="text-[13px] font-semibold text-[#09090B]">{mealName}</h2>
                         <span className="text-[11px] font-mono-num text-[#71717A]">
                           {formatNumber(mealCalories, 0)} kkal ·{' '}
-                          <span className="text-[#EA580C] font-medium">
+                          <span className="text-[#C2410C] font-medium">
                             {formatNumber(mealProtein, 1)}g P
                           </span>{' '}
                           · {formatRupiah(mealCost)}
@@ -557,7 +557,7 @@ export default function DailyTrackerPage() {
 
                               <div className="flex items-center gap-2.5 text-xs font-mono-num text-[#52525B] shrink-0">
                                 <span>{formatNumber(item.calories, 0)} kkal</span>
-                                <span className="text-[#EA580C] font-medium">
+                                <span className="text-[#C2410C] font-medium">
                                   {formatNumber(item.protein, 1)}g P
                                 </span>
                                 <span className="font-semibold text-[#09090B] min-w-[72px] text-right">
@@ -632,7 +632,7 @@ export default function DailyTrackerPage() {
               <span className="text-[11px] font-mono-num uppercase tracking-wider text-[#52525B]">
                 Cost / g Protein
               </span>
-              <span className="text-base font-mono-num font-semibold text-[#EA580C]">
+              <span className="text-base font-mono-num font-semibold text-[#C2410C]">
                 {costPerProtein !== null ? `${formatRupiah(costPerProtein)}/g` : '—'}
               </span>
             </div>

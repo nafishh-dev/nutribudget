@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import api from '../api/client';
 import { formatNumber, formatRupiah } from '../utils/format';
@@ -21,6 +21,63 @@ export default function AddMealItemModal({
   const [servings, setServings] = useState('1');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const trigger = document.activeElement;
+    const dialog = dialogRef.current;
+    const initialFocus =
+      dialog?.querySelector('[data-dialog-initial-focus]') ||
+      dialog?.querySelector('button:not([disabled]), input:not([disabled])');
+    (initialFocus || dialog)?.focus();
+
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const dialog = dialogRef.current;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (!submitting) onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last || !dialog.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose, submitting]);
 
   useEffect(() => {
     let active = true;
@@ -104,10 +161,12 @@ export default function AddMealItemModal({
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#141614]/45 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-meal-modal-title"
+      tabIndex={-1}
     >
       <div className="w-full sm:max-w-xl bg-white border border-[#dad7ce] rounded-t-[6px] sm:rounded-[6px] max-h-[92vh] flex flex-col overflow-hidden">
         <div className="px-4 py-3 border-b border-[#dad7ce] bg-[#efede7]/50 flex items-center justify-between">
@@ -164,6 +223,7 @@ export default function AddMealItemModal({
               <Search className="w-3.5 h-3.5 text-[#6e746e] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="food-search"
+                data-dialog-initial-focus
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

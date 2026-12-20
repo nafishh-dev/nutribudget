@@ -72,7 +72,7 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
                 <p className="text-[10px] font-mono-num uppercase tracking-wider text-[#71717A]">
                   Sisa Protein
                 </p>
-                <p className="mt-1 text-sm font-mono-num font-semibold text-[#EA580C]">
+                <p className="mt-1 text-sm font-mono-num font-semibold text-[#C2410C]">
                   {formatNumber(advisor.remaining_protein, 1)}g
                 </p>
               </div>

@@ -46,7 +46,7 @@ export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 })
     return (
       <div className="nb-panel p-6 text-center space-y-2">
         <div className="inline-flex items-center justify-center w-8 h-8 rounded-[4px] bg-[#F4F4F5] text-[#71717A] mb-1">
-          <Award className="w-4 h-4 text-[#EA580C]" />
+          <Award className="w-4 h-4 text-[#C2410C]" />
         </div>
         <h2 className="text-sm font-semibold text-[#09090B]">Ringkasan Protein Mingguan</h2>
         <p className="text-xs text-[#71717A] max-w-md mx-auto">
@@ -61,7 +61,7 @@ export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 })
       <div className="px-4 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/60 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-[#09090B] flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-[#EA580C]" />
+            <Zap className="w-4 h-4 text-[#C2410C]" />
             <span>Ringkasan Protein &amp; Biaya Mingguan</span>
           </h2>
           <p className="text-[11px] text-[#71717A] mt-0.5">
@@ -105,7 +105,7 @@ export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 })
 
         <div className="px-4 py-3.5">
           <p className="text-xs text-[#52525B]">Protein per Rp 10.000</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#EA580C]">
+          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#C2410C]">
             {formatNumber(data.proteinPer10k ?? data.protein_per_10k, 1)}{' '}
             <span className="text-xs font-normal text-[#71717A]">g</span>
           </p>

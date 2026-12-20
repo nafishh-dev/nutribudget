@@ -102,7 +102,7 @@ export default function AppLayout() {
             end={end}
             className={({ isActive }) =>
               `min-h-[54px] flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-[#EA580C] font-semibold' : 'text-[#71717A]'
+                isActive ? 'text-[#C2410C] font-semibold' : 'text-[#71717A]'
               }`
             }
           >
