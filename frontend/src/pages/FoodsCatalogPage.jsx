@@ -42,6 +42,65 @@ export default function FoodsCatalogPage() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const deletingIdRef = useRef(null);
+  const foodDialogRef = useRef(null);
+  const foodDialogTriggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!formOpen) return undefined;
+
+    const dialog = foodDialogRef.current;
+    const initialFocus =
+      dialog?.querySelector('[data-dialog-initial-focus]') ||
+      dialog?.querySelector('button:not([disabled]), input:not([disabled])');
+    (initialFocus || dialog)?.focus();
+
+    return () => {
+      const trigger = foodDialogTriggerRef.current;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+      foodDialogTriggerRef.current = null;
+    };
+  }, [formOpen]);
+
+  useEffect(() => {
+    if (!formOpen) return undefined;
+
+    const dialog = foodDialogRef.current;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (!saving) setFormOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last || !dialog.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [formOpen, saving]);
 
   const normalizedSearch = debouncedSearch.trim();
   const requestKey = JSON.stringify([
@@ -84,6 +143,7 @@ export default function FoodsCatalogPage() {
   }, [category, normalizedSearch, refreshKey, requestKey, sortBestProtein]);
 
   const openCreateModal = () => {
+    foodDialogTriggerRef.current = document.activeElement;
     setEditingFood(null);
     setForm(EMPTY_FORM);
     setFormErrors({});
@@ -91,6 +151,7 @@ export default function FoodsCatalogPage() {
   };
 
   const openEditModal = (food) => {
+    foodDialogTriggerRef.current = document.activeElement;
     setEditingFood(food);
     setForm({
       name: food.name,
@@ -201,7 +262,7 @@ export default function FoodsCatalogPage() {
             aria-pressed={sortBestProtein}
             className={`min-h-[40px] px-3.5 rounded-[4px] border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               sortBestProtein
-                ? 'bg-[#FFF7ED] text-[#EA580C] border-[#EA580C]/40 font-semibold'
+                ? 'bg-[#FFF7ED] text-[#C2410C] border-[#EA580C]/40 font-semibold'
                 : 'bg-white text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
             }`}
           >
@@ -270,8 +331,8 @@ export default function FoodsCatalogPage() {
                             <span
                               className={`text-[10px] font-mono-num font-semibold px-1.5 py-0.5 rounded-[2px] ${
                                 rank === 1
-                                  ? 'bg-[#EA580C] text-white'
-                                  : 'bg-[#FFF7ED] text-[#EA580C] border border-[#EA580C]/30'
+                                  ? 'bg-[#C2410C] text-white'
+                                  : 'bg-[#FFF7ED] text-[#C2410C] border border-[#EA580C]/30'
                               }`}
                             >
                               #{rank}
@@ -294,7 +355,7 @@ export default function FoodsCatalogPage() {
                       <td className="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">
                         {formatNumber(food.calories, 0)} kkal
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono-num font-semibold text-[#EA580C] whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right font-mono-num font-semibold text-[#C2410C] whitespace-nowrap">
                         {formatNumber(food.protein, 1)}g
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num text-[#52525B] whitespace-nowrap">
@@ -304,7 +365,7 @@ export default function FoodsCatalogPage() {
                         {formatRupiah(food.price)}
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">
-                        <span className="font-semibold text-[#EA580C]">
+                        <span className="font-semibold text-[#C2410C]">
                           {formatNumber(food.protein_per_1k, 1)}g/1rb
                         </span>
                         <span className="block text-[10px] text-[#71717A]">
@@ -348,10 +409,12 @@ export default function FoodsCatalogPage() {
       {/* Custom Food Modal */}
       {formOpen && (
         <div
+          ref={foodDialogRef}
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#09090B]/45 p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="custom-food-modal-title"
+          tabIndex={-1}
         >
           <div className="w-full sm:max-w-lg bg-white border border-[#E4E4E7] rounded-t-[6px] sm:rounded-[6px] max-h-[92vh] flex flex-col overflow-hidden">
             <div className="px-4 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/50 flex items-center justify-between">
@@ -375,6 +438,7 @@ export default function FoodsCatalogPage() {
                 </label>
                 <input
                   id="cf-name"
+                  data-dialog-initial-focus
                   type="text"
                   required
                   value={form.name}

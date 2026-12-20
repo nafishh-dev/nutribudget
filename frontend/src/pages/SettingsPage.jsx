@@ -97,7 +97,7 @@ function SettingsForm({ user }) {
       </div>
 
       {savedMsg && (
-        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FFF7ED] border border-[#EA580C]/30 text-xs font-medium text-[#EA580C] flex items-center gap-2">
+        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FFF7ED] border border-[#EA580C]/30 text-xs font-medium text-[#C2410C] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{savedMsg}</span>
         </div>

@@ -67,7 +67,7 @@ export default function LoginPage() {
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[#71717A]">Metrik Efisiensi</dt>
-              <dd className="font-mono-num font-semibold text-[#EA580C]">g protein / Rp 1.000</dd>
+              <dd className="font-mono-num font-semibold text-[#C2410C]">g protein / Rp 1.000</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[#71717A]">Analitik Tren</dt>
@@ -146,7 +146,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={fillDemo}
-                className="font-medium text-[#EA580C] hover:underline text-left cursor-pointer"
+                className="font-medium text-[#C2410C] hover:underline text-left cursor-pointer"
               >
                 Isi akun demo (demo@nutribudget.test)
               </button>
@@ -156,7 +156,7 @@ export default function LoginPage() {
             </div>
             <span className="text-[#52525B]">
               Belum punya akun?{' '}
-              <Link to="/register" className="font-semibold text-[#EA580C] hover:underline">
+              <Link to="/register" className="font-semibold text-[#C2410C] hover:underline">
                 Daftar
               </Link>
             </span>

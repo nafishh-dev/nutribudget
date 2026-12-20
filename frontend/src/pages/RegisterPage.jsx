@@ -73,7 +73,7 @@ export default function RegisterPage() {
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[#71717A]">Default Protein</dt>
-              <dd className="font-mono-num font-semibold text-[#EA580C]">150 g</dd>
+              <dd className="font-mono-num font-semibold text-[#C2410C]">150 g</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[#71717A]">Default Budget</dt>
@@ -220,7 +220,7 @@ export default function RegisterPage() {
 
           <p className="mt-5 pt-4 border-t border-[#E4E4E7] text-center text-xs text-[#52525B]">
             Sudah punya akun?{' '}
-            <Link to="/login" className="font-semibold text-[#EA580C] hover:underline">
+            <Link to="/login" className="font-semibold text-[#C2410C] hover:underline">
               Masuk di sini
             </Link>
           </p>

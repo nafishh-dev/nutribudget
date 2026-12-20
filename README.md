@@ -30,8 +30,8 @@ Masalah utama yang diselesaikan NutriBudget adalah sulitnya mengelola kebutuhan 
 
 | Area | Teknologi |
 | --- | --- |
-| Backend | Laravel 12+ (manifest saat ini: Laravel 13.17), PHP 8.3+, Laravel Sanctum |
-| Database | MySQL 8 (dapat juga dijalankan dengan SQLite untuk pengembangan) |
+| Backend | Laravel Framework 13.45.0 (Composer constraint: `^13.17`), PHP 8.3+, Laravel Sanctum |
+| Database | SQLite (default `backend/.env.example`) atau MySQL 8 |
 | Frontend | React 19, Vite 8, Tailwind CSS 4 |
 | Charts | Recharts |
 | HTTP Client | Axios |
@@ -115,12 +115,12 @@ Pastikan konfigurasi berikut ada pada `backend/.env`:
 
 ```dotenv
 DB_CONNECTION=sqlite
-DB_DATABASE=C:/laragon/www/nutribudget/backend/database/database.sqlite
+APP_TIMEZONE=Asia/Jakarta
 SESSION_DRIVER=database
 QUEUE_CONNECTION=database
 ```
 
-Buat file SQLite jika belum tersedia:
+Nilai tersebut mengikuti `backend/.env.example`. SQLite menggunakan file `backend/database/database.sqlite`; buat file tersebut jika belum tersedia:
 
 ```bash
 type nul > database\database.sqlite
@@ -134,18 +134,13 @@ php artisan migrate --seed
 
 #### Opsi B: MySQL 8
 
-Buat database kosong bernama `nutribudget`, lalu ubah `backend/.env`:
+Buat database kosong, lalu atur koneksi lokal di `backend/.env` (jangan commit nilai lokal atau kredensial):
 
 ```dotenv
 DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=nutribudget
-DB_USERNAME=root
-DB_PASSWORD=
 ```
 
-Kemudian jalankan migrasi dan seeder:
+Isi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` sesuai konfigurasi lokal. Kemudian jalankan migrasi dan seeder:
 
 ```bash
 php artisan migrate --seed
@@ -177,10 +172,10 @@ npm install
 Konfigurasi URL backend secara opsional melalui `.env.local`:
 
 ```dotenv
-VITE_API_URL=http://127.0.0.1:8000/api
+VITE_API_BASE_URL=http://127.0.0.1:8000/api
 ```
 
-Jika variabel ini tidak dibuat, frontend menggunakan URL fallback yang sama secara default.
+Nama variabel ini sesuai `frontend/.env.example`. Untuk produksi, atur URL API backend lengkap dengan HTTPS dan akhiran `/api`.
 
 Jalankan development server:
 
