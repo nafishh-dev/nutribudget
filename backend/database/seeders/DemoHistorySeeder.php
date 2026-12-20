@@ -30,7 +30,15 @@ class DemoHistorySeeder extends Seeder
 
     public function run(): void
     {
-        $this->call(FoodItemSeeder::class);
+        $hasRequiredSystemFoods = FoodItem::query()
+            ->whereNull('user_id')
+            ->where('is_public', true)
+            ->whereIn('name', self::FOODS)
+            ->count() === count(self::FOODS);
+
+        if (! $hasRequiredSystemFoods) {
+            $this->call(FoodItemSeeder::class);
+        }
 
         DB::transaction(function (): void {
             $user = User::updateOrCreate(
@@ -49,6 +57,8 @@ class DemoHistorySeeder extends Seeder
             );
 
             $foodItems = FoodItem::query()
+                ->whereNull('user_id')
+                ->where('is_public', true)
                 ->whereIn('name', self::FOODS)
                 ->get()
                 ->keyBy('name');

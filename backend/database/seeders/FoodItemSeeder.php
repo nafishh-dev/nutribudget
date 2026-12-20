@@ -25,7 +25,17 @@ class FoodItemSeeder extends Seeder
         ];
 
         foreach ($foods as $food) {
-            FoodItem::updateOrCreate(['name' => $food['name']], $food);
+            FoodItem::updateOrCreate(
+                [
+                    'name' => $food['name'],
+                    'user_id' => null,
+                    'is_public' => true,
+                ],
+                array_merge($food, [
+                    'user_id' => null,
+                    'is_public' => true,
+                ]),
+            );
         }
     }
 }

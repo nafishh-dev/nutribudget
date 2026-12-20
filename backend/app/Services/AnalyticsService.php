@@ -24,7 +24,10 @@ class AnalyticsService
      */
     public function getWeeklyProteinSummary(User $user, ?string $endDate = null): array
     {
-        $endDateCarbon = $endDate ? Carbon::createFromFormat('Y-m-d', $endDate) : Carbon::today();
+        $timezone = config('app.timezone', 'Asia/Jakarta');
+        $endDateCarbon = $endDate
+            ? Carbon::createFromFormat('Y-m-d', $endDate, $timezone)->startOfDay()
+            : Carbon::today($timezone);
         $startDateCarbon = (clone $endDateCarbon)->subDays(6);
 
         $startDateStr = $startDateCarbon->toDateString();

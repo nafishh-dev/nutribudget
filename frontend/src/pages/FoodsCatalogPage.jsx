@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Award, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/useAuth';
@@ -40,6 +40,8 @@ export default function FoodsCatalogPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const deletingIdRef = useRef(null);
 
   const normalizedSearch = debouncedSearch.trim();
   const requestKey = JSON.stringify([
@@ -143,13 +145,19 @@ export default function FoodsCatalogPage() {
   };
 
   const handleDeleteFood = async (food) => {
+    if (deletingIdRef.current !== null) return;
     if (!window.confirm(`Hapus bahan "${food.name}"?`)) return;
+    deletingIdRef.current = food.id;
+    setDeletingId(food.id);
     try {
       await api.delete(`/food-items/${food.id}`);
       setError('');
       setRefreshKey((current) => current + 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menghapus bahan makanan.');
+    } finally {
+      deletingIdRef.current = null;
+      setDeletingId(null);
     }
   };
 
@@ -317,8 +325,9 @@ export default function FoodsCatalogPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteFood(food)}
+                              disabled={deletingId === food.id}
                               aria-label={`Hapus ${food.name}`}
-                              className="h-7 w-7 rounded-[4px] border border-[#E4E4E7] hover:bg-[#FEF2F2] hover:border-[#fecaca] text-[#52525B] hover:text-[#DC2626] inline-flex items-center justify-center cursor-pointer"
+                              className="h-7 w-7 rounded-[4px] border border-[#E4E4E7] hover:bg-[#FEF2F2] hover:border-[#fecaca] text-[#52525B] hover:text-[#DC2626] inline-flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
