@@ -77,22 +77,33 @@ export default function DailyTrackerPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMealName, setModalMealName] = useState('Sarapan');
   const [deletingId, setDeletingId] = useState(null);
+  const dailyLogRequestIdRef = useRef(0);
 
-  const fetchDailyLog = useCallback(
-    (dateStr) =>
-      Promise.resolve()
-        .then(() => api.get(`/daily-logs/${dateStr}`))
-        .then(({ data }) => {
-          setDailyLog(data);
-        })
-        .catch((err) => {
-          setError(err.response?.data?.message || 'Gagal memuat catatan harian.');
-        })
-        .finally(() => {
+  const fetchDailyLog = useCallback((dateStr, signal) => {
+    const requestId = ++dailyLogRequestIdRef.current;
+    return Promise.resolve()
+      .then(() => api.get(`/daily-logs/${dateStr}`, { signal }))
+      .then(({ data }) => {
+        if (signal?.aborted || requestId !== dailyLogRequestIdRef.current) return;
+        setDailyLog(data);
+      })
+      .catch((err) => {
+        if (
+          err?.code === 'ERR_CANCELED' ||
+          err?.name === 'CanceledError' ||
+          signal?.aborted ||
+          requestId !== dailyLogRequestIdRef.current
+        ) {
+          return;
+        }
+        setError(err.response?.data?.message || 'Gagal memuat catatan harian.');
+      })
+      .finally(() => {
+        if (!signal?.aborted && requestId === dailyLogRequestIdRef.current) {
           setLoading(false);
-        }),
-    []
-  );
+        }
+      });
+  }, []);
 
   const reloadDailyLog = useCallback(
     (dateStr) => {
@@ -111,7 +122,11 @@ export default function DailyTrackerPage() {
   };
 
   useEffect(() => {
-    fetchDailyLog(selectedDate);
+    const controller = new AbortController();
+    fetchDailyLog(selectedDate, controller.signal);
+    return () => {
+      controller.abort();
+    };
   }, [selectedDate, fetchDailyLog]);
 
   useEffect(() => {

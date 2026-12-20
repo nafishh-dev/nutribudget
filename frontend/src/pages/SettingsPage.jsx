@@ -8,6 +8,16 @@ export default function SettingsPage() {
   return <SettingsForm key={user?.id ?? 'no-user'} user={user} />;
 }
 
+const SETTINGS_FIELDS = [
+  'daily_calorie_target',
+  'daily_budget_target',
+  'daily_protein_target',
+  'daily_carbs_target',
+  'daily_fat_target',
+  'current_weight',
+  'target_weight',
+];
+
 function SettingsForm({ user }) {
   const { setUser } = useAuth();
   const [form, setForm] = useState(() => ({
@@ -22,12 +32,24 @@ function SettingsForm({ user }) {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState({});
+
+  const handleFieldChange = (field, value) => {
+    setForm((p) => ({ ...p, [field]: value }));
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     setSavedMsg('');
     setError('');
+    setErrors({});
 
     try {
       const payload = {
@@ -44,7 +66,20 @@ function SettingsForm({ user }) {
       setUser(data.user);
       setSavedMsg('Target harian berhasil disimpan.');
     } catch (err) {
-      setError(err.response?.data?.message || 'Gagal memperbarui target harian.');
+      const data = err.response?.data;
+      const apiErrors =
+        err.response?.status === 422 && data?.errors && typeof data.errors === 'object'
+          ? data.errors
+          : null;
+      if (apiErrors && Object.keys(apiErrors).length > 0) {
+        setErrors(apiErrors);
+        const hasMappedError = SETTINGS_FIELDS.some((field) => apiErrors[field]?.length > 0);
+        if (!hasMappedError) {
+          setError(data?.message || 'Gagal memperbarui target harian.');
+        }
+      } else {
+        setError(data?.message || 'Gagal memperbarui target harian.');
+      }
     } finally {
       setSaving(false);
     }
@@ -93,9 +128,12 @@ function SettingsForm({ user }) {
               max={10000}
               required
               value={form.daily_calorie_target}
-              onChange={(e) => setForm((p) => ({ ...p, daily_calorie_target: e.target.value }))}
+              onChange={(e) => handleFieldChange('daily_calorie_target', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.daily_calorie_target?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_calorie_target[0]}</p>
+            )}
           </div>
 
           <div>
@@ -109,9 +147,12 @@ function SettingsForm({ user }) {
               step={1000}
               required
               value={form.daily_budget_target}
-              onChange={(e) => setForm((p) => ({ ...p, daily_budget_target: e.target.value }))}
+              onChange={(e) => handleFieldChange('daily_budget_target', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.daily_budget_target?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_budget_target[0]}</p>
+            )}
           </div>
 
           <div>
@@ -126,9 +167,12 @@ function SettingsForm({ user }) {
               step="0.5"
               required
               value={form.daily_protein_target}
-              onChange={(e) => setForm((p) => ({ ...p, daily_protein_target: e.target.value }))}
+              onChange={(e) => handleFieldChange('daily_protein_target', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.daily_protein_target?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_protein_target[0]}</p>
+            )}
           </div>
 
           <div>
@@ -143,9 +187,12 @@ function SettingsForm({ user }) {
               step="0.5"
               required
               value={form.daily_carbs_target}
-              onChange={(e) => setForm((p) => ({ ...p, daily_carbs_target: e.target.value }))}
+              onChange={(e) => handleFieldChange('daily_carbs_target', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.daily_carbs_target?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_carbs_target[0]}</p>
+            )}
           </div>
 
           <div>
@@ -160,9 +207,12 @@ function SettingsForm({ user }) {
               step="0.5"
               required
               value={form.daily_fat_target}
-              onChange={(e) => setForm((p) => ({ ...p, daily_fat_target: e.target.value }))}
+              onChange={(e) => handleFieldChange('daily_fat_target', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.daily_fat_target?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_fat_target[0]}</p>
+            )}
           </div>
         </div>
 
@@ -184,9 +234,12 @@ function SettingsForm({ user }) {
               min={20}
               max={400}
               value={form.current_weight}
-              onChange={(e) => setForm((p) => ({ ...p, current_weight: e.target.value }))}
+              onChange={(e) => handleFieldChange('current_weight', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.current_weight?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.current_weight[0]}</p>
+            )}
           </div>
 
           <div>
@@ -200,9 +253,12 @@ function SettingsForm({ user }) {
               min={20}
               max={400}
               value={form.target_weight}
-              onChange={(e) => setForm((p) => ({ ...p, target_weight: e.target.value }))}
+              onChange={(e) => handleFieldChange('target_weight', e.target.value)}
               className="nb-input font-mono-num font-semibold"
             />
+            {errors.target_weight?.[0] && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.target_weight[0]}</p>
+            )}
           </div>
         </div>
 
