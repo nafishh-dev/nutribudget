@@ -66,7 +66,7 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
 
   return (
     <section
-      aria-label="Optimasi protein dan serat berbatas anggaran"
+      aria-label="Saran bahan sesuai anggaran"
       className="bg-white border border-zinc-200 rounded-[6px] overflow-hidden"
     >
       <div className="px-4 py-2.5 border-b border-zinc-200 flex items-center justify-between gap-2">
@@ -98,7 +98,7 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
 
           <label className="space-y-1">
             <span className="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-              Maks. jenis bahan
+              Maksimum bahan berbeda
             </span>
             <select
               value={maxItems}
@@ -122,7 +122,7 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
           className="w-full min-h-[36px] px-3 rounded-[4px] border border-zinc-900 bg-zinc-900 text-xs font-medium text-white inline-flex items-center justify-center gap-1.5 hover:bg-zinc-700 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
         >
           {calculating ? <LoaderCircle className="w-3.5 h-3.5 animate-spin" /> : <Calculator className="w-3.5 h-3.5" />}
-          {calculating ? 'Menghitung...' : 'Hitung Kombinasi Optimal'}
+          {calculating ? 'Menghitung...' : 'Cari pilihan sesuai anggaran'}
         </button>
 
         {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
@@ -131,7 +131,7 @@ export default function BudgetOptimizerCard({ date, refreshTrigger, onApplied })
           <div className="space-y-2.5">
             <div className="grid grid-cols-2 gap-2">
               <div className="border border-zinc-200 rounded-[4px] p-2">
-                <p className="text-[10px] uppercase tracking-wider text-zinc-500">Sisa budget</p>
+                <p className="text-[10px] uppercase tracking-wider text-zinc-500">Sisa anggaran</p>
                 <p className="mt-1 text-xs font-mono-num font-semibold text-zinc-900">
                   {formatRupiah(result.remaining_budget)}
                 </p>

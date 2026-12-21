@@ -17,6 +17,7 @@ import { useAuth } from '../context/useAuth';
 import {
   formatDateShort,
   formatNumber,
+  formatProteinPer10k,
   formatRupiah,
   getLocalDateString,
 } from '../utils/format';
@@ -260,8 +261,10 @@ export default function AnalyticsPage() {
           </p>
         </div>
         <div className="px-4 py-3">
-          <p className="text-xs text-[#52525B]">Rata-rata Cost / g Protein</p>
-          <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#C2410C]">
+          <p className="text-xs text-[#52525B]">
+            Info tambahan · rata-rata biaya tiap 1 g protein
+          </p>
+          <p className="mt-1 text-base font-mono-num font-semibold text-[#C2410C]">
             {summaryMetrics.averageCostPerProtein
               ? formatRupiah(summaryMetrics.averageCostPerProtein)
               : '—'}
@@ -274,9 +277,9 @@ export default function AnalyticsPage() {
         <div className="nb-panel p-4">
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-sm font-semibold text-[#09090B]">
-              Pengeluaran Harian vs Target Budget
+              Pengeluaran harian vs target anggaran
             </h2>
-            <span className="text-[11px] font-mono-num text-[#71717A]">IDR</span>
+            <span className="text-[11px] font-mono-num text-[#71717A]">Rp</span>
           </div>
           <div className="h-60 w-full">
             {loading ? (
@@ -297,7 +300,7 @@ export default function AnalyticsPage() {
                   <Tooltip
                     formatter={(val, name) => [
                       formatRupiah(val),
-                      name === 'total_cost' ? 'Pengeluaran' : 'Target Budget',
+                      name === 'total_cost' ? 'Pengeluaran' : 'Target anggaran',
                     ]}
                   />
                   <Bar dataKey="total_cost" fill="#EA580C" radius={[2, 2, 0, 0]} />
@@ -332,11 +335,28 @@ export default function AnalyticsPage() {
                 <ComposedChart data={chartTrends}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" vertical={false} />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#71717A' }} />
-                  <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#c25e1a' }} />
+                  <YAxis
+                    yAxisId="left"
+                    tick={{ fontSize: 11, fill: '#c25e1a' }}
+                    label={{
+                      value: 'Kalori (kkal)',
+                      angle: -90,
+                      position: 'insideLeft',
+                      fill: '#52525B',
+                      fontSize: 10,
+                    }}
+                  />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
                     tick={{ fontSize: 11, fill: '#C2410C' }}
+                    label={{
+                      value: 'Protein (g)',
+                      angle: 90,
+                      position: 'insideRight',
+                      fill: '#52525B',
+                      fontSize: 10,
+                    }}
                   />
                   <Tooltip
                     formatter={(val, name) => [
@@ -495,9 +515,11 @@ export default function AnalyticsPage() {
           <div className="px-4 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/60">
             <h2 className="text-sm font-semibold text-[#09090B] flex items-center gap-1.5">
               <Award className="w-4 h-4 text-[#C2410C]" />
-              <span>Top 5 Sumber Protein Hemat</span>
+              <span>5 Sumber Protein Hemat</span>
             </h2>
-            <p className="text-[11px] text-[#71717A] mt-0.5">Gram protein per Rp 1.000</p>
+            <p className="text-[11px] text-[#71717A] mt-0.5">
+              g protein per Rp 10.000 · makin besar, makin hemat
+            </p>
           </div>
 
           {topProteinFoods.length === 0 ? (
@@ -527,7 +549,7 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
                 <span className="text-xs font-mono-num font-semibold text-[#C2410C] shrink-0">
-                  {formatNumber(toFiniteNumber(food.protein_per_1k), 1)}g/1rb
+                  {formatProteinPer10k(food.protein_per_1k * 10)} g protein / Rp 10.000
                 </span>
               </li>
               ))}
