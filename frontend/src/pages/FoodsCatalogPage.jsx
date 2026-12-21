@@ -26,6 +26,15 @@ const EMPTY_FORM = {
   price: '',
 };
 
+function FormFieldError({ errors, field }) {
+  const message = errors[field]?.[0];
+  return message ? (
+    <p role="alert" className="mt-1 text-xs font-medium text-[#C2410C]">
+      {message}
+    </p>
+  ) : null;
+}
+
 export default function FoodsCatalogPage() {
   const { user } = useAuth();
   const [search, setSearch] = useState('');
@@ -440,154 +449,221 @@ export default function FoodsCatalogPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveFood} className="p-4 overflow-y-auto space-y-3.5">
-              <div>
-                <label htmlFor="cf-name" className="block text-xs font-medium text-[#09090B] mb-1">
-                  Nama Bahan
-                </label>
-                <input
-                  id="cf-name"
-                  data-dialog-initial-focus
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                  placeholder="Mis. Whey Isolate Lokal"
-                  className="nb-input"
-                />
-                {formErrors.name && (
-                  <p className="mt-1 text-xs text-[#DC2626]">{formErrors.name[0]}</p>
+            <form onSubmit={handleSaveFood} className="p-4 overflow-y-auto space-y-4">
+              <section className="space-y-3 pb-4 border-b border-[#E4E4E7]">
+                <h3 className="text-sm font-semibold text-[#09090B]">Identitas Bahan</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="cf-name" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Nama Bahan
+                    </label>
+                    <input
+                      id="cf-name"
+                      data-dialog-initial-focus
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Mis. Dada ayam"
+                      className="nb-input"
+                      aria-invalid={Boolean(formErrors.name)}
+                    />
+                    <FormFieldError errors={formErrors} field="name" />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-cat" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Kategori
+                    </label>
+                    <select
+                      id="cf-cat"
+                      value={form.category}
+                      onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+                      className="nb-input"
+                    >
+                      {FORM_CATEGORIES.map((categoryValue) => (
+                        <option key={categoryValue} value={categoryValue}>
+                          {formatCategoryLabel(categoryValue)}
+                        </option>
+                      ))}
+                    </select>
+                    <FormFieldError errors={formErrors} field="category" />
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-3 pb-4 border-b border-[#E4E4E7]">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#09090B]">Ukuran 1 Porsi Acuan</h3>
+                  <p className="mt-1 text-xs text-[#52525B]">
+                    Isi seluruh nilai gizi dan harga di bawah sesuai 1 porsi ini.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="cf-size" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Ukuran
+                    </label>
+                    <input
+                      id="cf-size"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      required
+                      value={form.serving_size}
+                      onChange={(e) => setForm((p) => ({ ...p, serving_size: e.target.value }))}
+                      className="nb-input font-mono-num"
+                      aria-invalid={Boolean(formErrors.serving_size)}
+                    />
+                    <FormFieldError errors={formErrors} field="serving_size" />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-unit" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Satuan
+                    </label>
+                    <input
+                      id="cf-unit"
+                      type="text"
+                      required
+                      value={form.serving_unit}
+                      onChange={(e) => setForm((p) => ({ ...p, serving_unit: e.target.value }))}
+                      placeholder="g / ml / butir"
+                      className="nb-input"
+                      aria-invalid={Boolean(formErrors.serving_unit)}
+                    />
+                    <FormFieldError errors={formErrors} field="serving_unit" />
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-3 pb-4 border-b border-[#E4E4E7]">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#09090B]">Kandungan Gizi per 1 Porsi</h3>
+                  <p className="mt-1 text-xs text-[#52525B]">
+                    Contoh label dada ayam 100 g: 165 kkal, protein 31 g, karbo 0 g, lemak 3,6 g, serat 0 g.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label htmlFor="cf-cal" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Kalori (kkal)
+                    </label>
+                    <input
+                      id="cf-cal"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      required
+                      value={form.calories}
+                      onChange={(e) => setForm((p) => ({ ...p, calories: e.target.value }))}
+                      className="nb-input font-mono-num"
+                      aria-invalid={Boolean(formErrors.calories)}
+                    />
+                    <FormFieldError errors={formErrors} field="calories" />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-pro" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Protein (g)
+                    </label>
+                    <input
+                      id="cf-pro"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      required
+                      value={form.protein}
+                      onChange={(e) => setForm((p) => ({ ...p, protein: e.target.value }))}
+                      className="nb-input font-mono-num"
+                      aria-invalid={Boolean(formErrors.protein)}
+                    />
+                    <FormFieldError errors={formErrors} field="protein" />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-carb" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Karbohidrat (g)
+                    </label>
+                    <input
+                      id="cf-carb"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      required
+                      value={form.carbs}
+                      onChange={(e) => setForm((p) => ({ ...p, carbs: e.target.value }))}
+                      className="nb-input font-mono-num"
+                      aria-invalid={Boolean(formErrors.carbs)}
+                    />
+                    <FormFieldError errors={formErrors} field="carbs" />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-fat" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Lemak (g)
+                    </label>
+                    <input
+                      id="cf-fat"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      required
+                      value={form.fat}
+                      onChange={(e) => setForm((p) => ({ ...p, fat: e.target.value }))}
+                      className="nb-input font-mono-num"
+                      aria-invalid={Boolean(formErrors.fat)}
+                    />
+                    <FormFieldError errors={formErrors} field="fat" />
+                  </div>
+                  <div>
+                    <label htmlFor="cf-fiber" className="block text-xs font-medium text-[#09090B] mb-1">
+                      Serat (g) <span className="font-normal text-[#71717A]">opsional</span>
+                    </label>
+                    <input
+                      id="cf-fiber"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={form.fiber}
+                      onChange={(e) => setForm((p) => ({ ...p, fiber: e.target.value }))}
+                      className="nb-input font-mono-num"
+                      aria-invalid={Boolean(formErrors.fiber)}
+                      aria-describedby={formErrors.fiber ? 'cf-fiber-error' : undefined}
+                    />
+                    {formErrors.fiber && (
+                      <p id="cf-fiber-error" role="alert" className="mt-1 text-xs font-medium text-[#C2410C]">
+                        {formErrors.fiber[0]}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#09090B]">Harga per 1 Porsi</h3>
+                  <label htmlFor="cf-price" className="block text-xs font-medium text-[#09090B] mt-2 mb-1">
+                    Harga (Rp)
+                  </label>
+                  <input
+                    id="cf-price"
+                    type="number"
+                    step="100"
+                    min="0"
+                    required
+                    value={form.price}
+                    onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
+                    placeholder="Mis. 8500"
+                    className="nb-input font-mono-num"
+                    aria-invalid={Boolean(formErrors.price)}
+                  />
+                  <FormFieldError errors={formErrors} field="price" />
+                </div>
+                {Number(form.protein) > 0 && Number(form.price) > 0 && (
+                  <p className="text-xs text-[#52525B]">
+                    Efisiensi protein:{' '}
+                    <strong className="font-mono-num text-[#C2410C]">
+                      ~{formatProteinPer10k((Number(form.protein) / Number(form.price)) * 10000)} g protein per Rp 10.000
+                    </strong>
+                  </p>
                 )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label htmlFor="cf-cat" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Kategori
-                  </label>
-                  <select
-                    id="cf-cat"
-                    value={form.category}
-                    onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                    className="nb-input"
-                  >
-                    {FORM_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {formatCategoryLabel(c)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="cf-size" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Ukuran Porsi
-                  </label>
-                  <input
-                    id="cf-size"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    required
-                    value={form.serving_size}
-                    onChange={(e) => setForm((p) => ({ ...p, serving_size: e.target.value }))}
-                    className="nb-input font-mono-num"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="cf-unit" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Satuan
-                  </label>
-                  <input
-                    id="cf-unit"
-                    type="text"
-                    required
-                    value={form.serving_unit}
-                    onChange={(e) => setForm((p) => ({ ...p, serving_unit: e.target.value }))}
-                    placeholder="g / ml / butir"
-                    className="nb-input"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div>
-                  <label htmlFor="cf-cal" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Kalori (kkal)
-                  </label>
-                  <input
-                    id="cf-cal"
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    required
-                    value={form.calories}
-                    onChange={(e) => setForm((p) => ({ ...p, calories: e.target.value }))}
-                    className="nb-input font-mono-num"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="cf-pro" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Protein (g)
-                  </label>
-                  <input
-                    id="cf-pro"
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    required
-                    value={form.protein}
-                    onChange={(e) => setForm((p) => ({ ...p, protein: e.target.value }))}
-                    className="nb-input font-mono-num"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="cf-carb" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Karbo (g)
-                  </label>
-                  <input
-                    id="cf-carb"
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    required
-                    value={form.carbs}
-                    onChange={(e) => setForm((p) => ({ ...p, carbs: e.target.value }))}
-                    className="nb-input font-mono-num"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="cf-fat" className="block text-xs font-medium text-[#09090B] mb-1">
-                    Lemak (g)
-                  </label>
-                  <input
-                    id="cf-fat"
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    required
-                    value={form.fat}
-                    onChange={(e) => setForm((p) => ({ ...p, fat: e.target.value }))}
-                    className="nb-input font-mono-num"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="cf-price" className="block text-xs font-medium text-[#09090B] mb-1">
-                  Harga per 1 Porsi (Rp)
-                </label>
-                <input
-                  id="cf-price"
-                  type="number"
-                  step="100"
-                  min="0"
-                  required
-                  value={form.price}
-                  onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
-                  placeholder="Mis. 8500"
-                  className="nb-input font-mono-num"
-                />
-              </div>
+              </section>
 
               <div className="flex items-center justify-end gap-2 pt-2">
                 <button

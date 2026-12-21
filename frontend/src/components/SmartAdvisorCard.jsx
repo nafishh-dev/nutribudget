@@ -3,10 +3,14 @@ import { Plus } from 'lucide-react';
 import api from '../api/client';
 import { formatNumber, formatProteinPer10k, formatRupiah } from '../utils/format';
 
+const MEAL_OPTIONS = ['Sarapan', 'Makan Siang', 'Makan Malam', 'Snack'];
+
 export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
   const requestKey = `${date}:${refreshTrigger}`;
   const [result, setResult] = useState({ key: '', advisor: null, error: '' });
   const [addingId, setAddingId] = useState(null);
+  const [selectedRecommendationId, setSelectedRecommendationId] = useState(null);
+  const [targetMeal, setTargetMeal] = useState('Sarapan');
   const loading = result.key !== requestKey;
   const advisor = loading ? null : result.advisor;
   const error = loading ? '' : result.error;
@@ -37,7 +41,8 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
   const handleQuickAdd = async (recommendation) => {
     setAddingId(recommendation.food_item.id);
     try {
-      await onQuickAdd(recommendation);
+      const saved = await onQuickAdd(recommendation, targetMeal);
+      if (saved !== false) setSelectedRecommendationId(null);
     } finally {
       setAddingId(null);
     }
@@ -101,7 +106,7 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
                       <p className="min-w-0 text-xs font-semibold text-[#09090B] truncate">
                         {recommendation.food_item.name}
                       </p>
-                      <span className="shrink-0 text-[10px] font-mono-num font-semibold text-[#136f4a]">
+                      <span className="shrink-0 text-[10px] font-mono-num font-semibold text-[#C2410C]">
                         {formatProteinPer10k(recommendation.protein_per_1k * 10)} g protein / Rp 10.000
                       </span>
                     </div>
@@ -113,16 +118,85 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
                       </span>
                       <button
                         type="button"
-                        disabled={addingId === recommendation.food_item.id}
-                        onClick={() => handleQuickAdd(recommendation)}
+                        aria-expanded={selectedRecommendationId === recommendation.food_item.id}
+                        onClick={() =>
+                          setSelectedRecommendationId((current) =>
+                            current === recommendation.food_item.id
+                              ? null
+                              : recommendation.food_item.id
+                          )
+                        }
                         className="min-h-[28px] px-2 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] text-[11px] font-medium text-[#09090B] inline-flex items-center gap-1 hover:bg-[#F4F4F5] hover:border-[#09090B] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>
-                          {addingId === recommendation.food_item.id ? 'Menambahkan...' : 'Tambah'}
-                        </span>
+                        <span>Tambah</span>
                       </button>
                     </div>
+                    {selectedRecommendationId === recommendation.food_item.id && (
+                      <div className="mt-3 pt-3 border-t border-[#E4E4E7] space-y-2.5">
+                        <p className="text-[11px] text-[#52525B]">
+                          Porsi saran:{' '}
+                          <strong className="font-mono-num text-[#09090B]">
+                            {formatNumber(recommendation.suggested_servings, 1)} porsi
+                          </strong>
+                          {' = '}
+                          <strong className="font-mono-num text-[#09090B]">
+                            {formatNumber(
+                              recommendation.food_item.serving_size *
+                                recommendation.suggested_servings,
+                              1
+                            )}{' '}
+                            {recommendation.food_item.serving_unit}
+                          </strong>
+                        </p>
+                        <p className="text-[11px] text-[#52525B]">
+                          Estimasi biaya:{' '}
+                          <strong className="font-mono-num text-[#09090B]">
+                            {formatRupiah(recommendation.projected_cost)}
+                          </strong>
+                        </p>
+                        <div>
+                          <label
+                            htmlFor={`advisor-meal-${recommendation.food_item.id}`}
+                            className="block text-[11px] font-medium text-[#52525B] mb-1"
+                          >
+                            Catat ke waktu makan
+                          </label>
+                          <select
+                            id={`advisor-meal-${recommendation.food_item.id}`}
+                            value={targetMeal}
+                            onChange={(event) => setTargetMeal(event.target.value)}
+                            className="nb-input text-[13px]"
+                          >
+                            {MEAL_OPTIONS.map((meal) => (
+                              <option key={meal} value={meal}>
+                                {meal}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedRecommendationId(null)}
+                            disabled={addingId === recommendation.food_item.id}
+                            className="min-h-[32px] px-2.5 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] text-[11px] font-medium text-[#52525B] hover:bg-[#F4F4F5] cursor-pointer disabled:opacity-50"
+                          >
+                            Batal
+                          </button>
+                          <button
+                            type="button"
+                            disabled={addingId === recommendation.food_item.id}
+                            onClick={() => handleQuickAdd(recommendation)}
+                            className="min-h-[32px] px-2.5 rounded-[4px] border border-[#C2410C] bg-[#C2410C] text-[11px] font-medium text-[#FFFFFF] cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+                          >
+                            {addingId === recommendation.food_item.id
+                              ? 'Menyimpan...'
+                              : `Simpan ke ${targetMeal}`}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
