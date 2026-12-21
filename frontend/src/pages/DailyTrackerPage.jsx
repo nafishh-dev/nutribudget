@@ -62,18 +62,12 @@ export default function DailyTrackerPage() {
   const [updatingItemId, setUpdatingItemId] = useState(null);
   const updatingItemRef = useRef(null);
 
-  // Quick-log inline bar state
-  const [foods, setFoods] = useState([]);
+  // Quick-log destination selection
   const [quickMeal, setQuickMeal] = useState('Sarapan');
-  const [quickFoodId, setQuickFoodId] = useState('');
-  const [quickServings, setQuickServings] = useState('1');
-  const [quickSubmitting, setQuickSubmitting] = useState(false);
-  const foodSelectRef = useRef(null);
   const refreshTrackerData = useCallback(() => {
     setDataRefreshTrigger((current) => current + 1);
   }, []);
 
-  // Search modal fallback
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMealName, setModalMealName] = useState('Sarapan');
   const [deletingId, setDeletingId] = useState(null);
@@ -129,58 +123,9 @@ export default function DailyTrackerPage() {
     };
   }, [selectedDate, fetchDailyLog]);
 
-  useEffect(() => {
-    let active = true;
-    api
-      .get('/food-items', { params: { sort: 'best_protein_value' } })
-      .then(({ data }) => {
-        if (!active) return;
-        setFoods(data);
-        if (data.length > 0) {
-          setQuickFoodId(String(data[0].id));
-        }
-      })
-      .catch(() => {
-        // Handled silently; user can retry via modal
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const selectedQuickFood = useMemo(
-    () => foods.find((f) => String(f.id) === String(quickFoodId)) || null,
-    [foods, quickFoodId]
-  );
-
-  const quickServingsNum = Math.max(0, Number(quickServings) || 0);
-
-  const handleQuickLogSubmit = async (e) => {
-    e.preventDefault();
-    if (!selectedQuickFood || quickServingsNum <= 0) return;
-
-    setQuickSubmitting(true);
-    setError('');
-    try {
-      const { data } = await api.post('/meals/items', {
-        date: selectedDate,
-        meal_name: quickMeal,
-        food_item_id: selectedQuickFood.id,
-        servings: quickServingsNum,
-      });
-      setDailyLog(data.daily_log);
-      setQuickServings('1');
-      refreshTrackerData();
-    } catch (err) {
-      setError(err.response?.data?.message || 'Gagal mencatat makanan.');
-    } finally {
-      setQuickSubmitting(false);
-    }
-  };
-
   const handleFocusQuickLogForMeal = (mealName) => {
-    setQuickMeal(mealName);
-    foodSelectRef.current?.focus();
+    setModalMealName(mealName);
+    setModalOpen(true);
   };
 
   const handleDeleteItem = async (itemId) => {
@@ -247,19 +192,21 @@ export default function DailyTrackerPage() {
     }
   };
 
-  const handleAdvisorQuickAdd = async (recommendation) => {
+  const handleAdvisorQuickAdd = async (recommendation, mealName) => {
     setError('');
     try {
       const { data } = await api.post('/meals/items', {
         date: selectedDate,
-        meal_name: quickMeal,
+        meal_name: mealName,
         food_item_id: recommendation.food_item.id,
         servings: recommendation.suggested_servings,
       });
       setDailyLog(data.daily_log);
       refreshTrackerData();
+      return true;
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menambahkan rekomendasi makanan.');
+      return false;
     }
   };
 
@@ -364,27 +311,15 @@ export default function DailyTrackerPage() {
 
       {/* Asymmetric Split-Pane Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* LEFT PANE (8 cols): Inline Quick-Log Bar + Unified Meal Ledger */}
+        {/* LEFT PANE (8 cols): Meal entry + Unified Meal Ledger */}
         <div className="lg:col-span-8 space-y-4 min-w-0">
-          {/* Inline Quick-Log Bar */}
-          <form onSubmit={handleQuickLogSubmit} className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden">
+          <section aria-label="Catat makanan" className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden">
             <div className="px-4 py-2.5 border-b border-[#E4E4E7] bg-[#FFFFFF] flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#09090B]">Catat Cepat Makanan</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setModalMealName(quickMeal);
-                  setModalOpen(true);
-                }}
-                className="text-xs font-medium text-[#C2410C] hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Search className="w-3 h-3" />
-                <span>Cari di katalog</span>
-              </button>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#09090B]">Catat Makanan</span>
             </div>
 
-            <div className="p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-              <div className="sm:col-span-3">
+            <div className="p-3.5 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3 items-end">
+              <div>
                 <label htmlFor="ql-meal" className="block text-[11px] font-medium text-[#52525B] mb-1">
                   Waktu Makan
                 </label>
@@ -401,75 +336,21 @@ export default function DailyTrackerPage() {
                   ))}
                 </select>
               </div>
-
-              <div className="sm:col-span-5">
-                <label htmlFor="ql-food" className="block text-[11px] font-medium text-[#52525B] mb-1">
-                  Bahan Makanan
-                </label>
-                <select
-                  ref={foodSelectRef}
-                  id="ql-food"
-                  value={quickFoodId}
-                  onChange={(e) => setQuickFoodId(e.target.value)}
-                  className="nb-input text-[13px]"
-                >
-                  {foods.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} ({formatNumber(f.protein, 0)}g P · {formatRupiah(f.price)})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label htmlFor="ql-servings" className="block text-[11px] font-medium text-[#52525B] mb-1">
-                  Porsi
-                </label>
-                <input
-                  id="ql-servings"
-                  type="number"
-                  step="0.05"
-                  min="0.05"
-                  max="100"
-                  required
-                  value={quickServings}
-                  onChange={(e) => setQuickServings(e.target.value)}
-                  className="nb-input font-mono-num font-semibold text-center"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
+              <div>
                 <button
-                  type="submit"
-                  disabled={quickSubmitting || !selectedQuickFood || quickServingsNum <= 0}
+                  type="button"
+                  onClick={() => {
+                    setModalMealName(quickMeal);
+                    setModalOpen(true);
+                  }}
                   className="w-full nb-btn-primary"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>{quickSubmitting ? '...' : 'Catat'}</span>
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Cari dan pilih makanan</span>
                 </button>
               </div>
             </div>
-
-            {selectedQuickFood && (
-              <div className="px-4 py-2 border-t border-[#E4E4E7] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-[#52525B]">
-                <span>
-                  Setara {formatNumber(selectedQuickFood.serving_size * quickServingsNum, 1)}{' '}
-                  {selectedQuickFood.serving_unit}
-                </span>
-                <div className="flex items-center gap-3">
-                  <span>{formatNumber(selectedQuickFood.calories * quickServingsNum, 0)} kkal</span>
-                  <span className="text-[#C2410C] font-semibold">
-                    {formatNumber(selectedQuickFood.protein * quickServingsNum, 1)}g P
-                  </span>
-                  <span>{formatNumber(selectedQuickFood.carbs * quickServingsNum, 1)}g K</span>
-                  <span>{formatNumber(selectedQuickFood.fat * quickServingsNum, 1)}g L</span>
-                  <strong className="text-[#09090B]">
-                    {formatRupiah(selectedQuickFood.price * quickServingsNum)}
-                  </strong>
-                </div>
-              </div>
-            )}
-          </form>
+          </section>
 
           {/* Unified Meal Ledger */}
           {loading && !dailyLog ? (
@@ -503,10 +384,11 @@ export default function DailyTrackerPage() {
                       <button
                         type="button"
                         onClick={() => handleFocusQuickLogForMeal(mealName)}
+                        aria-label={`Tambah makanan ke ${mealName}`}
                         className="min-h-[28px] px-2 rounded-[4px] border border-[#E4E4E7] bg-[#FFFFFF] hover:bg-[#F4F4F5] hover:border-[#09090B] hover:text-[#09090B] text-[11px] font-medium text-[#09090B] inline-flex items-center gap-1 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Pilih</span>
+                        <span>Tambah</span>
                       </button>
                     </div>
 
