@@ -294,7 +294,7 @@ export default function DailyTrackerPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#09090B]">
-            Daily Tracker
+            Catatan Harian
           </h1>
           <p className="text-xs text-[#71717A] mt-0.5">{formatDateLong(selectedDate)}</p>
         </div>
@@ -475,7 +475,7 @@ export default function DailyTrackerPage() {
           {loading && !dailyLog ? (
             <div className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] h-64 animate-pulse" />
           ) : (
-            <section aria-label="Ledger Waktu Makan" className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-[6px] overflow-hidden">
+            <section aria-label="Daftar waktu makan" className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-[6px] overflow-hidden">
               {MEAL_SECTIONS.map((mealName, sectionIdx) => {
                 const meal = mealsByName[mealName];
                 const items = meal?.items || [];
@@ -594,7 +594,7 @@ export default function DailyTrackerPage() {
           >
           <div className="px-4 py-2.5 border-b border-dashed border-[#D4D4D8] bg-[#FFFFFF] flex items-center justify-between">
             <h2 className="text-[11px] font-mono-num font-semibold uppercase tracking-widest text-[#09090B]">
-              TERMINAL ANGGARAN
+              Ringkasan Hari Ini
             </h2>
             <span className="text-[11px] font-mono-num text-[#71717A]">{selectedDate}</span>
           </div>
@@ -603,7 +603,7 @@ export default function DailyTrackerPage() {
           <div className="p-4 border-b border-dashed border-[#D4D4D8] space-y-3">
             <div>
               <span className="text-[11px] font-mono-num uppercase tracking-wider text-[#52525B]">
-                Sisa Budget Harian
+                Sisa anggaran harian
               </span>
               <p
                 className={`mt-0.5 text-2xl font-mono-num font-semibold tracking-tight ${
@@ -630,7 +630,7 @@ export default function DailyTrackerPage() {
 
             <div className="pt-3 border-t border-dashed border-[#D4D4D8] flex items-baseline justify-between">
               <span className="text-[11px] font-mono-num uppercase tracking-wider text-[#52525B]">
-                Cost / g Protein
+                Info tambahan: Biaya tiap 1 g protein
               </span>
               <span className="text-base font-mono-num font-semibold text-[#C2410C]">
                 {costPerProtein !== null ? `${formatRupiah(costPerProtein)}/g` : '—'}

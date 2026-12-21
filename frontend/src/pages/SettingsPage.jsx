@@ -138,7 +138,7 @@ function SettingsForm({ user }) {
 
           <div>
             <label htmlFor="st-bud" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Budget Harian (Rp)
+              Target Anggaran Harian (Rp)
             </label>
             <input
               id="st-bud"

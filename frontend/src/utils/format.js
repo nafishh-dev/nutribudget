@@ -15,6 +15,28 @@ export function formatNumber(value, decimals = 1) {
   }).format(num);
 }
 
+export function formatProteinPer10k(value) {
+  if (value === null || value === undefined || value === '') return '—';
+  const num = Number(value);
+  if (!Number.isFinite(num) || num === 0) return '—';
+  return formatNumber(num, 1);
+}
+
+export const CATEGORY_LABELS = {
+  Protein: 'Protein',
+  Carbs: 'Karbohidrat',
+  Fats: 'Lemak',
+  Vegetable: 'Sayuran',
+  Supplement: 'Suplemen',
+  Other: 'Lainnya',
+};
+
+export function formatCategoryLabel(category) {
+  return Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, category)
+    ? CATEGORY_LABELS[category]
+    : category ?? '';
+}
+
 export function getLocalDateString(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);

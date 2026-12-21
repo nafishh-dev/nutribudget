@@ -1,6 +1,11 @@
 import { Award, RefreshCw, Zap } from 'lucide-react';
 import { useWeeklyProteinSummary } from '../hooks/useWeeklyProteinSummary';
-import { formatNumber, formatRupiah, formatDateShort } from '../utils/format';
+import {
+  formatDateShort,
+  formatNumber,
+  formatProteinPer10k,
+  formatRupiah,
+} from '../utils/format';
 
 export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 }) {
   const { data, loading, error, refetch } = useWeeklyProteinSummary(endDate, refreshTrigger);
@@ -75,7 +80,7 @@ export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 })
           title="Perbarui"
         >
           <RefreshCw className="w-3 h-3" />
-          <span>Refresh</span>
+          <span>Muat ulang</span>
         </button>
       </div>
 
@@ -92,7 +97,7 @@ export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 })
           <p className="text-xs text-[#52525B]">Rata-rata Protein / Hari</p>
           <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#09090B]">
             {formatNumber(data.avgDailyProtein ?? data.avg_daily_protein, 1)}{' '}
-            <span className="text-xs font-normal text-[#71717A]">g/hr</span>
+            <span className="text-xs font-normal text-[#71717A]">g/hari</span>
           </p>
         </div>
 
@@ -106,8 +111,8 @@ export function WeeklyProteinSummaryCard({ endDate = null, refreshTrigger = 0 })
         <div className="px-4 py-3.5">
           <p className="text-xs text-[#52525B]">Protein per Rp 10.000</p>
           <p className="mt-1 text-lg sm:text-xl font-mono-num font-semibold text-[#C2410C]">
-            {formatNumber(data.proteinPer10k ?? data.protein_per_10k, 1)}{' '}
-            <span className="text-xs font-normal text-[#71717A]">g</span>
+            {formatProteinPer10k(data.proteinPer10k ?? data.protein_per_10k)}{' '}
+            <span className="text-xs font-normal text-[#71717A]">g protein</span>
           </p>
         </div>
       </div>

@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Search, X } from 'lucide-react';
 import api from '../api/client';
-import { formatNumber, formatRupiah } from '../utils/format';
+import {
+  formatCategoryLabel,
+  formatNumber,
+  formatProteinPer10k,
+  formatRupiah,
+} from '../utils/format';
 
 const MEAL_OPTIONS = ['Sarapan', 'Makan Siang', 'Makan Malam', 'Snack'];
 const SERVING_PRESETS = [0.5, 1, 1.5, 2];
@@ -255,7 +260,7 @@ export default function AddMealItemModal({
                             {food.name}
                           </span>
                           <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-[2px] border border-[#dad7ce] bg-[#f5f4f0] text-[#474c47]">
-                            {food.category}
+                            {formatCategoryLabel(food.category)}
                           </span>
                         </div>
                         <p className="text-[11px] font-mono-num text-[#6e746e] mt-0.5">
@@ -266,7 +271,7 @@ export default function AddMealItemModal({
                       </div>
                       <div className="shrink-0 flex items-center gap-2">
                         <span className="text-[11px] font-mono-num font-semibold text-[#136f4a]">
-                          {formatNumber(food.protein_per_1k, 1)}g/1rb
+                          {formatProteinPer10k(food.protein_per_1k * 10)} g protein / Rp 10.000
                         </span>
                         {isSelected && <Check className="w-3.5 h-3.5 text-[#136f4a]" />}
                       </div>

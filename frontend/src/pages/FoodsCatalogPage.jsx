@@ -3,7 +3,12 @@ import { Award, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/useAuth';
 import useDebounce from '../hooks/useDebounce';
-import { formatNumber, formatRupiah } from '../utils/format';
+import {
+  formatCategoryLabel,
+  formatNumber,
+  formatProteinPer10k,
+  formatRupiah,
+} from '../utils/format';
 
 const CATEGORIES = ['All', 'Protein', 'Carbs', 'Fats', 'Vegetable', 'Supplement', 'Other'];
 const FORM_CATEGORIES = ['Protein', 'Carbs', 'Fats', 'Vegetable', 'Supplement', 'Other'];
@@ -231,7 +236,7 @@ export default function FoodsCatalogPage() {
             Katalog &amp; Efisiensi Bahan
           </h1>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Indeks kepadatan protein per Rp 1.000 dan manajemen bahan makanan kustom.
+            Bandingkan protein untuk harga yang sama. Makin besar, makin hemat.
           </p>
         </div>
 
@@ -267,7 +272,7 @@ export default function FoodsCatalogPage() {
             }`}
           >
             <Award className="w-3.5 h-3.5" />
-            <span>Paling Efisien (Gram Protein / Rp 1.000)</span>
+            <span>Urutkan: protein terbanyak per Rp 10.000</span>
           </button>
         </div>
 
@@ -283,7 +288,7 @@ export default function FoodsCatalogPage() {
                   : 'bg-[#FFFFFF] text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
               }`}
             >
-              {cat === 'All' ? 'Semua' : cat}
+              {cat === 'All' ? 'Semua' : formatCategoryLabel(cat)}
             </button>
           ))}
         </div>
@@ -340,7 +345,7 @@ export default function FoodsCatalogPage() {
                           )}
                           <span className="font-medium text-[#09090B]">{food.name}</span>
                           <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-[2px] border border-[#E4E4E7] bg-[#FFFFFF] text-[#52525B]">
-                            {food.category}
+                            {formatCategoryLabel(food.category)}
                           </span>
                           {isOwner && (
                             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-[2px] border border-[#fde68a] bg-[#fffbeb] text-[#a16207]">
@@ -366,10 +371,14 @@ export default function FoodsCatalogPage() {
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">
                         <span className="font-semibold text-[#C2410C]">
-                          {formatNumber(food.protein_per_1k, 1)}g/1rb
+                          {formatProteinPer10k(food.protein_per_1k * 10)}
                         </span>
                         <span className="block text-[10px] text-[#71717A]">
-                          {food.cost_per_protein ? `${formatRupiah(food.cost_per_protein)}/g` : '—'}
+                          g protein / Rp 10.000
+                        </span>
+                        <span className="block text-[10px] text-[#71717A]">
+                          Info tambahan · biaya tiap 1 g protein:{' '}
+                          {food.cost_per_protein ? formatRupiah(food.cost_per_protein) : '—'}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -464,7 +473,7 @@ export default function FoodsCatalogPage() {
                   >
                     {FORM_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
-                        {c}
+                        {formatCategoryLabel(c)}
                       </option>
                     ))}
                   </select>
