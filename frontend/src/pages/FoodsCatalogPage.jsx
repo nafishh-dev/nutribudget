@@ -3,22 +3,15 @@ import { Award, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/useAuth';
 import useDebounce from '../hooks/useDebounce';
-import { formatNumber, formatRupiah } from '../utils/format';
+import {
+  formatCategoryLabel,
+  formatNumber,
+  formatProteinPer10k,
+  formatRupiah,
+} from '../utils/format';
 
 const CATEGORIES = ['All', 'Protein', 'Carbs', 'Fats', 'Vegetable', 'Supplement', 'Other'];
 const FORM_CATEGORIES = ['Protein', 'Carbs', 'Fats', 'Vegetable', 'Supplement', 'Other'];
-const CATEGORY_LABELS = {
-  All: 'Semua',
-  Protein: 'Protein',
-  Carbs: 'Karbohidrat',
-  Fats: 'Lemak',
-  Vegetable: 'Sayuran',
-  Supplement: 'Suplemen',
-  Other: 'Lainnya',
-};
-
-const formatCategoryLabel = (categoryValue) => CATEGORY_LABELS[categoryValue] || categoryValue;
-const formatProteinPer10k = (protein, price) => formatNumber((protein / price) * 10000, 1);
 
 const EMPTY_FORM = {
   name: '',
@@ -252,7 +245,7 @@ export default function FoodsCatalogPage() {
             Katalog &amp; Efisiensi Bahan
           </h1>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Indeks kepadatan protein per Rp 1.000 dan manajemen bahan makanan kustom.
+            Bandingkan protein untuk harga yang sama. Makin besar, makin hemat.
           </p>
         </div>
 
@@ -288,7 +281,7 @@ export default function FoodsCatalogPage() {
             }`}
           >
             <Award className="w-3.5 h-3.5" />
-            <span>Paling Efisien (Gram Protein / Rp 1.000)</span>
+            <span>Urutkan: protein terbanyak per Rp 10.000</span>
           </button>
         </div>
 
@@ -304,7 +297,7 @@ export default function FoodsCatalogPage() {
                   : 'bg-[#FFFFFF] text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
               }`}
             >
-              {formatCategoryLabel(cat)}
+              {cat === 'All' ? 'Semua' : formatCategoryLabel(cat)}
             </button>
           ))}
         </div>
@@ -387,10 +380,14 @@ export default function FoodsCatalogPage() {
                       </td>
                       <td className="py-2.5 px-3 text-right font-mono-num whitespace-nowrap">
                         <span className="font-semibold text-[#C2410C]">
-                          {formatNumber(food.protein_per_1k, 1)}g/1rb
+                          {formatProteinPer10k(food.protein_per_1k * 10)}
                         </span>
                         <span className="block text-[10px] text-[#71717A]">
-                          {food.cost_per_protein ? `${formatRupiah(food.cost_per_protein)}/g` : '—'}
+                          g protein / Rp 10.000
+                        </span>
+                        <span className="block text-[10px] text-[#71717A]">
+                          Info tambahan · biaya tiap 1 g protein:{' '}
+                          {food.cost_per_protein ? formatRupiah(food.cost_per_protein) : '—'}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 text-right whitespace-nowrap">
@@ -662,7 +659,7 @@ export default function FoodsCatalogPage() {
                   <p className="text-xs text-[#52525B]">
                     Efisiensi protein:{' '}
                     <strong className="font-mono-num text-[#C2410C]">
-                      ~{formatProteinPer10k(Number(form.protein), Number(form.price))} g protein per Rp 10.000
+                      ~{formatProteinPer10k((Number(form.protein) / Number(form.price)) * 10000)} g protein per Rp 10.000
                     </strong>
                   </p>
                 )}

@@ -10,10 +10,10 @@ import { useAuth } from '../context/useAuth';
 import { formatRupiah } from '../utils/format';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Tracker', mobileLabel: 'Tracker', icon: CalendarCheck, end: true },
+  { to: '/', label: 'Catatan Hari Ini', mobileLabel: 'Hari Ini', icon: CalendarCheck, end: true },
   { to: '/foods', label: 'Katalog Bahan', mobileLabel: 'Katalog', icon: UtensilsCrossed },
-  { to: '/analytics', label: 'Analitik', mobileLabel: 'Analitik', icon: BarChart3 },
-  { to: '/settings', label: 'Target', mobileLabel: 'Target', icon: SlidersHorizontal },
+  { to: '/analytics', label: 'Ringkasan', mobileLabel: 'Ringkasan', icon: BarChart3 },
+  { to: '/settings', label: 'Target & Anggaran', mobileLabel: 'Target', icon: SlidersHorizontal },
 ];
 
 export default function AppLayout() {
@@ -65,7 +65,7 @@ export default function AppLayout() {
               <div className="text-right">
                 <p className="font-medium text-[#09090B] leading-tight">{user?.name}</p>
                 <p className="text-[11px] font-mono-num text-[#71717A] leading-tight">
-                  Budget {formatRupiah(user?.daily_budget_target)}/hr
+                  Anggaran {formatRupiah(user?.daily_budget_target)}/hari
                 </p>
               </div>
             </div>

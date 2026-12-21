@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import api from '../api/client';
-import { formatNumber, formatRupiah } from '../utils/format';
+import { formatNumber, formatProteinPer10k, formatRupiah } from '../utils/format';
 
 const MEAL_OPTIONS = ['Sarapan', 'Makan Siang', 'Makan Malam', 'Snack'];
 
@@ -50,12 +50,12 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
 
   return (
     <section
-      aria-label="Rekomendasi Smart Advisor"
+      aria-label="Saran makanan"
       className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[6px] overflow-hidden"
     >
       <div className="px-4 py-2.5 border-b border-[#E4E4E7] bg-[#FFFFFF] flex items-center justify-between gap-2">
         <h2 className="text-[11px] font-mono-num font-semibold uppercase tracking-widest text-[#09090B]">
-          SMART ADVISOR
+          SARAN MAKANAN
         </h2>
         <span className="text-[10px] font-mono-num text-[#71717A]">SARAN MAKANAN</span>
       </div>
@@ -75,7 +75,7 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
             <div className="grid grid-cols-2 gap-2">
               <div className="border border-[#E4E4E7] rounded-[4px] bg-[#FFFFFF] p-2.5">
                 <p className="text-[10px] font-mono-num uppercase tracking-wider text-[#71717A]">
-                  Sisa Protein
+                  Protein yang masih dibutuhkan
                 </p>
                 <p className="mt-1 text-sm font-mono-num font-semibold text-[#C2410C]">
                   {formatNumber(advisor.remaining_protein, 1)}g
@@ -83,7 +83,7 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
               </div>
               <div className="border border-[#E4E4E7] rounded-[4px] bg-[#FFFFFF] p-2.5">
                 <p className="text-[10px] font-mono-num uppercase tracking-wider text-[#71717A]">
-                  Sisa Budget
+                  Sisa anggaran
                 </p>
                 <p className="mt-1 text-sm font-mono-num font-semibold text-[#09090B]">
                   {formatRupiah(advisor.remaining_budget)}
@@ -107,7 +107,7 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
                         {recommendation.food_item.name}
                       </p>
                       <span className="shrink-0 text-[10px] font-mono-num font-semibold text-[#C2410C]">
-                        {formatNumber(recommendation.protein_per_1k, 1)}g/1k
+                        {formatProteinPer10k(recommendation.protein_per_1k * 10)} g protein / Rp 10.000
                       </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">

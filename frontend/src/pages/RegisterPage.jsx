@@ -61,22 +61,21 @@ export default function RegisterPage() {
               Atur target nutrisi dan anggaran sejak hari pertama.
             </h1>
             <p className="mt-2.5 text-[13px] text-[#52525B] leading-relaxed">
-              Setiap catatan harian otomatis menyalin target Anda sebagai acuan historis yang
-              konsisten.
+              Target ini jadi patokan harian Anda dan bisa diubah kapan saja.
             </p>
           </div>
 
           <dl className="border-t border-[#E4E4E7] pt-4 space-y-2.5 text-xs">
             <div className="flex items-center justify-between">
-              <dt className="text-[#71717A]">Default Kalori</dt>
+              <dt className="text-[#71717A]">Patokan Kalori</dt>
               <dd className="font-mono-num font-semibold text-[#09090B]">2.000 kkal</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-[#71717A]">Default Protein</dt>
+              <dt className="text-[#71717A]">Patokan Protein</dt>
               <dd className="font-mono-num font-semibold text-[#C2410C]">150 g</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-[#71717A]">Default Budget</dt>
+              <dt className="text-[#71717A]">Patokan Anggaran</dt>
               <dd className="font-mono-num font-semibold text-[#09090B]">Rp 50.000</dd>
             </div>
           </dl>
@@ -86,7 +85,7 @@ export default function RegisterPage() {
         <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
           <h2 className="text-base font-semibold text-[#09090B]">Daftar akun baru</h2>
           <p className="mt-1 text-[13px] text-[#52525B]">
-            Target awal dapat diubah kapan saja dari menu Target.
+            Target awal menjadi patokan harian dan bisa diubah kapan saja.
           </p>
 
           {generalError && (
@@ -140,7 +139,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="password" className="block text-xs font-medium text-[#09090B] mb-1">
-                Password
+                Kata sandi
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -196,7 +195,7 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label htmlFor="reg-bud" className="block text-[11px] font-medium text-[#52525B] mb-1">
-                  Budget (Rp)
+                  Anggaran (Rp)
                 </label>
                 <input
                   id="reg-bud"
