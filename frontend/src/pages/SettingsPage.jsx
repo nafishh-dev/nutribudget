@@ -1,12 +1,7 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { CheckCircle2, Save } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/useAuth';
-
-export default function SettingsPage() {
-  const { user } = useAuth();
-  return <SettingsForm key={user?.id ?? 'no-user'} user={user} />;
-}
 
 const SETTINGS_FIELDS = [
   'daily_calorie_target',
@@ -16,6 +11,85 @@ const SETTINGS_FIELDS = [
   'daily_fat_target',
   'current_weight',
   'target_weight',
+];
+
+const REQUIRED_FIELDS = [
+  'daily_calorie_target',
+  'daily_budget_target',
+  'daily_protein_target',
+  'daily_carbs_target',
+  'daily_fat_target',
+];
+
+const FIELD_CONFIG = {
+  daily_calorie_target: {
+    id: 'st-cal',
+    label: 'Energi dari makanan per hari (kkal)',
+    help: 'Contoh: 2.000 kkal. Gunakan patokan harian Anda.',
+    min: 500,
+    max: 10000,
+  },
+  daily_budget_target: {
+    id: 'st-bud',
+    label: 'Batas belanja makanan per hari (Rp)',
+    help: 'Contoh: Rp 50.000 untuk batas belanja hari ini.',
+    min: 0,
+    step: 1000,
+  },
+  daily_protein_target: {
+    id: 'st-pro',
+    label: 'Protein per hari (g)',
+    help: 'Contoh: 150 g. Target ini bisa diubah kapan saja.',
+    min: 10,
+    max: 1000,
+    step: 0.5,
+  },
+  daily_carbs_target: {
+    id: 'st-carb',
+    label: 'Karbohidrat per hari (g)',
+    help: 'Contoh: 200 g. Karbohidrat banyak terdapat pada nasi, roti, dan kentang.',
+    min: 0,
+    max: 1500,
+    step: 0.5,
+  },
+  daily_fat_target: {
+    id: 'st-fat',
+    label: 'Lemak per hari (g)',
+    help: 'Contoh: 65 g. Lemak juga terdapat pada minyak, telur, dan kacang.',
+    min: 0,
+    max: 500,
+    step: 0.5,
+  },
+  current_weight: {
+    id: 'st-cw',
+    label: 'Berat saat ini (kg)',
+    help: 'Contoh: 65.5 kg. Boleh dikosongkan jika belum ingin mencatat.',
+    min: 20,
+    max: 400,
+    step: 0.1,
+  },
+  target_weight: {
+    id: 'st-tw',
+    label: 'Berat yang ingin dicapai (kg)',
+    help: 'Contoh: 60 kg. Boleh dikosongkan jika belum punya tujuan.',
+    min: 20,
+    max: 400,
+    step: 0.1,
+  },
+};
+
+const FIELD_GROUPS = [
+  {
+    title: 'Target harian',
+    fields: [
+      'daily_calorie_target',
+      'daily_protein_target',
+      'daily_carbs_target',
+      'daily_fat_target',
+    ],
+  },
+  { title: 'Anggaran harian', fields: ['daily_budget_target'] },
+  { title: 'Berat badan', fields: ['current_weight', 'target_weight'] },
 ];
 
 function SettingsForm({ user }) {
@@ -34,23 +108,51 @@ function SettingsForm({ user }) {
   const [error, setError] = useState('');
   const [errors, setErrors] = useState({});
 
+  const getFieldError = (field) => {
+    const fieldError = errors[field];
+    return Array.isArray(fieldError) ? fieldError[0] : fieldError;
+  };
+
   const handleFieldChange = (field, value) => {
-    setForm((p) => ({ ...p, [field]: value }));
-    setErrors((prev) => {
-      if (!prev[field]) return prev;
-      const next = { ...prev };
+    setForm((previous) => ({ ...previous, [field]: value }));
+    setSavedMsg('');
+    setError('');
+    setErrors((previous) => {
+      if (!previous[field]) return previous;
+      const next = { ...previous };
       delete next[field];
       return next;
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setSavedMsg('');
     setError('');
     setErrors({});
 
+    const validationErrors = {};
+    for (const field of REQUIRED_FIELDS) {
+      if (form[field].trim() === '') {
+        validationErrors[field] = 'Isi bagian ini sebelum menyimpan.';
+      } else if (!Number.isFinite(Number(form[field]))) {
+        validationErrors[field] = 'Masukkan angka yang valid.';
+      }
+    }
+
+    for (const field of ['current_weight', 'target_weight']) {
+      if (form[field] !== '' && !Number.isFinite(Number(form[field]))) {
+        validationErrors[field] = 'Masukkan angka yang valid atau kosongkan bagian ini.';
+      }
+    }
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setError('Periksa kembali isian yang ditandai sebelum menyimpan.');
+      return;
+    }
+
+    setSaving(true);
     try {
       const payload = {
         daily_calorie_target: Number(form.daily_calorie_target),
@@ -64,21 +166,25 @@ function SettingsForm({ user }) {
 
       const { data } = await api.put('/me/targets', payload);
       setUser(data.user);
-      setSavedMsg('Target harian berhasil disimpan.');
+      setSavedMsg('Perubahan berhasil disimpan.');
     } catch (err) {
       const data = err.response?.data;
       const apiErrors =
         err.response?.status === 422 && data?.errors && typeof data.errors === 'object'
           ? data.errors
           : null;
+
       if (apiErrors && Object.keys(apiErrors).length > 0) {
         setErrors(apiErrors);
-        const hasMappedError = SETTINGS_FIELDS.some((field) => apiErrors[field]?.length > 0);
-        if (!hasMappedError) {
-          setError(data?.message || 'Gagal memperbarui target harian.');
-        }
+        const hasMappedError = SETTINGS_FIELDS.some((field) => apiErrors[field]);
+        setError(
+          data?.message ||
+            (hasMappedError
+              ? 'Ada isian yang perlu diperbaiki. Lihat pesan di bawah kolom terkait.'
+              : 'Perubahan belum berhasil disimpan.')
+        );
       } else {
-        setError(data?.message || 'Gagal memperbarui target harian.');
+        setError(data?.message || 'Perubahan belum berhasil disimpan. Coba lagi.');
       }
     } finally {
       setSaving(false);
@@ -88,187 +194,107 @@ function SettingsForm({ user }) {
   return (
     <div className="max-w-2xl space-y-4">
       <div>
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#09090B]">
-          Pengaturan Target Harian
+        <h1 className="text-xl font-semibold tracking-tight text-[#09090B] sm:text-2xl">
+          Pengaturan harian
         </h1>
-        <p className="text-xs text-[#71717A] mt-0.5">
-          Target baru diterapkan pada catatan hari ini dan berikutnya.
+        <p className="mt-0.5 text-xs text-[#71717A]">
+          Atur patokan makan, belanja, dan berat badan. Perubahan berlaku untuk catatan hari ini
+          dan berikutnya.
         </p>
       </div>
 
       {savedMsg && (
-        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FFF7ED] border border-[#EA580C]/30 text-xs font-medium text-[#C2410C] flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-[4px] border border-[#EA580C]/30 bg-[#FFF7ED] px-3.5 py-2.5 text-xs font-medium text-[#C2410C]"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{savedMsg}</span>
         </div>
       )}
 
       {error && (
-        <div className="px-3.5 py-2.5 rounded-[4px] bg-[#FEF2F2] border border-[#fecaca] text-xs font-medium text-[#DC2626]">
+        <div
+          role="alert"
+          className="rounded-[4px] border border-[#fecaca] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]"
+        >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="nb-panel overflow-hidden">
-        <div className="px-5 py-3 border-b border-[#E4E4E7] bg-[#F4F4F5]/60">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
-            Target Nutrisi &amp; Anggaran
-          </h2>
-        </div>
+      <form onSubmit={handleSubmit} noValidate className="nb-panel overflow-hidden">
+        {FIELD_GROUPS.map((group, groupIndex) => (
+          <section key={group.title} aria-labelledby={`settings-group-${groupIndex}`}>
+            <div
+              className={`border-b border-[#E4E4E7] bg-[#F4F4F5]/60 px-4 py-3 sm:px-5 ${
+                groupIndex > 0 ? 'border-t' : ''
+              }`}
+            >
+              <h2
+                id={`settings-group-${groupIndex}`}
+                className="text-xs font-semibold uppercase tracking-wider text-[#52525B]"
+              >
+                {group.title}
+              </h2>
+            </div>
 
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label htmlFor="st-cal" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Kalori Harian (kkal)
-            </label>
-            <input
-              id="st-cal"
-              type="number"
-              min={500}
-              max={10000}
-              required
-              value={form.daily_calorie_target}
-              onChange={(e) => handleFieldChange('daily_calorie_target', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.daily_calorie_target?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_calorie_target[0]}</p>
-            )}
-          </div>
+            <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
+              {group.fields.map((field) => {
+                const config = FIELD_CONFIG[field];
+                const fieldError = getFieldError(field);
+                const helpId = `${config.id}-help`;
+                const errorId = `${config.id}-error`;
 
-          <div>
-            <label htmlFor="st-bud" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Anggaran Harian (Rp)
-            </label>
-            <input
-              id="st-bud"
-              type="number"
-              min={0}
-              step={1000}
-              required
-              value={form.daily_budget_target}
-              onChange={(e) => handleFieldChange('daily_budget_target', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.daily_budget_target?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_budget_target[0]}</p>
-            )}
-          </div>
+                return (
+                  <div key={field}>
+                    <label
+                      htmlFor={config.id}
+                      className="mb-1 block text-xs font-medium text-[#09090B]"
+                    >
+                      {config.label}
+                    </label>
+                    <input
+                      id={config.id}
+                      type="number"
+                      min={config.min}
+                      max={config.max}
+                      step={config.step}
+                      required={REQUIRED_FIELDS.includes(field)}
+                      aria-required={REQUIRED_FIELDS.includes(field)}
+                      aria-invalid={Boolean(fieldError)}
+                      aria-describedby={`${helpId}${fieldError ? ` ${errorId}` : ''}`}
+                      value={form[field]}
+                      onChange={(event) => handleFieldChange(field, event.target.value)}
+                      className="nb-input font-mono-num font-semibold"
+                    />
+                    <p id={helpId} className="mt-1 text-xs leading-relaxed text-[#71717A]">
+                      {config.help}
+                    </p>
+                    {fieldError && (
+                      <p id={errorId} role="alert" className="mt-1 text-xs text-[#DC2626]">
+                        {fieldError}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
 
-          <div>
-            <label htmlFor="st-pro" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Protein (g)
-            </label>
-            <input
-              id="st-pro"
-              type="number"
-              min={10}
-              max={1000}
-              step="0.5"
-              required
-              value={form.daily_protein_target}
-              onChange={(e) => handleFieldChange('daily_protein_target', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.daily_protein_target?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_protein_target[0]}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="st-carb" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Karbohidrat (g)
-            </label>
-            <input
-              id="st-carb"
-              type="number"
-              min={0}
-              max={1500}
-              step="0.5"
-              required
-              value={form.daily_carbs_target}
-              onChange={(e) => handleFieldChange('daily_carbs_target', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.daily_carbs_target?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_carbs_target[0]}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="st-fat" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Lemak (g)
-            </label>
-            <input
-              id="st-fat"
-              type="number"
-              min={0}
-              max={500}
-              step="0.5"
-              required
-              value={form.daily_fat_target}
-              onChange={(e) => handleFieldChange('daily_fat_target', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.daily_fat_target?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.daily_fat_target[0]}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="px-5 py-3 border-y border-[#E4E4E7] bg-[#F4F4F5]/60">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#52525B]">
-            Target Berat Badan
-          </h2>
-        </div>
-
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label htmlFor="st-cw" className="block text-xs font-medium text-[#09090B] mb-1">
-              Berat Saat Ini (kg)
-            </label>
-            <input
-              id="st-cw"
-              type="number"
-              step="0.1"
-              min={20}
-              max={400}
-              value={form.current_weight}
-              onChange={(e) => handleFieldChange('current_weight', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.current_weight?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.current_weight[0]}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="st-tw" className="block text-xs font-medium text-[#09090B] mb-1">
-              Target Berat Badan (kg)
-            </label>
-            <input
-              id="st-tw"
-              type="number"
-              step="0.1"
-              min={20}
-              max={400}
-              value={form.target_weight}
-              onChange={(e) => handleFieldChange('target_weight', e.target.value)}
-              className="nb-input font-mono-num font-semibold"
-            />
-            {errors.target_weight?.[0] && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.target_weight[0]}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="px-5 py-3.5 border-t border-[#E4E4E7] bg-[#FFFFFF] flex justify-end">
-          <button type="submit" disabled={saving} className="nb-btn-primary">
-            <Save className="w-3.5 h-3.5" />
-            <span>{saving ? 'Menyimpan...' : 'Simpan Target'}</span>
+        <div className="flex justify-end border-t border-[#E4E4E7] bg-[#FFFFFF] px-4 py-3.5 sm:px-5">
+          <button type="submit" disabled={saving} className="nb-btn-primary w-full sm:w-auto">
+            <Save className="h-3.5 w-3.5" />
+            <span>{saving ? 'Menyimpan...' : 'Simpan perubahan'}</span>
           </button>
         </div>
       </form>
     </div>
   );
+}
+
+export default function SettingsPage() {
+  const { user } = useAuth();
+  return <SettingsForm key={user?.id ?? 'no-user'} user={user} />;
 }

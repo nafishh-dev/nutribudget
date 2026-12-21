@@ -26,12 +26,15 @@ export default function RegisterPage() {
     setSubmitting(true);
 
     try {
-      await register({
+      const createdUser = await register({
         ...form,
         daily_calorie_target: Number(form.daily_calorie_target),
         daily_protein_target: Number(form.daily_protein_target),
         daily_budget_target: Number(form.daily_budget_target),
       });
+      if (createdUser?.id != null) {
+        localStorage.setItem(`nb_onboarding_pending_${createdUser.id}`, 'true');
+      }
       navigate('/', { replace: true });
     } catch (err) {
       const data = err.response?.data;
@@ -111,10 +114,16 @@ export default function RegisterPage() {
                   value={form.name}
                   onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Nama Anda"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
                   className="nb-input !pl-10"
                 />
               </div>
-              {errors.name && <p className="mt-1 text-xs text-[#DC2626]">{errors.name[0]}</p>}
+              {errors.name && (
+                <p id="name-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                  {errors.name[0]}
+                </p>
+              )}
             </div>
 
             <div>
@@ -131,10 +140,16 @@ export default function RegisterPage() {
                   value={form.email}
                   onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder="nama@email.com"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
                   className="nb-input !pl-10"
                 />
               </div>
-              {errors.email && <p className="mt-1 text-xs text-[#DC2626]">{errors.email[0]}</p>}
+              {errors.email && (
+                <p id="email-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                  {errors.email[0]}
+                </p>
+              )}
             </div>
 
             <div>
@@ -152,15 +167,19 @@ export default function RegisterPage() {
                   value={form.password}
                   onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                   placeholder="Minimal 6 karakter"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
                   className="nb-input !pl-10"
                 />
               </div>
               {errors.password && (
-                <p className="mt-1 text-xs text-[#DC2626]">{errors.password[0]}</p>
+                <p id="password-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                  {errors.password[0]}
+                </p>
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
               <div>
                 <label htmlFor="reg-cal" className="block text-[11px] font-medium text-[#52525B] mb-1">
                   Kalori (kkal)
@@ -174,8 +193,17 @@ export default function RegisterPage() {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, daily_calorie_target: e.target.value }))
                   }
+                  aria-invalid={Boolean(errors.daily_calorie_target)}
+                  aria-describedby={
+                    errors.daily_calorie_target ? 'reg-cal-error' : undefined
+                  }
                   className="nb-input font-mono-num"
                 />
+                {errors.daily_calorie_target && (
+                  <p id="reg-cal-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                    {errors.daily_calorie_target[0]}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="reg-pro" className="block text-[11px] font-medium text-[#52525B] mb-1">
@@ -190,8 +218,17 @@ export default function RegisterPage() {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, daily_protein_target: e.target.value }))
                   }
+                  aria-invalid={Boolean(errors.daily_protein_target)}
+                  aria-describedby={
+                    errors.daily_protein_target ? 'reg-pro-error' : undefined
+                  }
                   className="nb-input font-mono-num"
                 />
+                {errors.daily_protein_target && (
+                  <p id="reg-pro-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                    {errors.daily_protein_target[0]}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="reg-bud" className="block text-[11px] font-medium text-[#52525B] mb-1">
@@ -206,10 +243,22 @@ export default function RegisterPage() {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, daily_budget_target: e.target.value }))
                   }
+                  aria-invalid={Boolean(errors.daily_budget_target)}
+                  aria-describedby={
+                    errors.daily_budget_target ? 'reg-bud-error' : undefined
+                  }
                   className="nb-input font-mono-num"
                 />
+                {errors.daily_budget_target && (
+                  <p id="reg-bud-error" role="alert" className="mt-1 text-xs text-[#DC2626]">
+                    {errors.daily_budget_target[0]}
+                  </p>
+                )}
               </div>
             </div>
+            <p className="text-xs text-[#71717A]">
+              Target awal ini bisa diubah kapan saja di Pengaturan.
+            </p>
 
             <button type="submit" disabled={submitting} className="w-full nb-btn-primary">
               <span>{submitting ? 'Membuat akun...' : 'Buat Akun'}</span>

@@ -5,6 +5,7 @@ import AddMealItemModal from '../components/AddMealItemModal';
 import BudgetOptimizerCard from '../components/BudgetOptimizerCard';
 import SmartAdvisorCard from '../components/SmartAdvisorCard';
 import { WeeklyProteinSummaryCard } from '../components/WeeklyProteinSummaryCard';
+import { useAuth } from '../context/useAuth';
 import {
   formatDateLong,
   formatNumber,
@@ -49,8 +50,11 @@ function TelemetryMeter({ label, current, target, unit, barColor }) {
 }
 
 export default function DailyTrackerPage() {
+  const { user } = useAuth();
   const todayStr = useMemo(() => getLocalDateString(0), []);
   const yesterdayStr = useMemo(() => getLocalDateString(-1), []);
+  const onboardingStorageKey =
+    user?.id != null ? `nb_onboarding_pending_${user.id}` : null;
 
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [dailyLog, setDailyLog] = useState(null);
@@ -71,7 +75,18 @@ export default function DailyTrackerPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMealName, setModalMealName] = useState('Sarapan');
   const [deletingId, setDeletingId] = useState(null);
+  const [onboardingPending, setOnboardingPending] = useState(
+    () =>
+      onboardingStorageKey !== null &&
+      localStorage.getItem(onboardingStorageKey) === 'true'
+  );
   const dailyLogRequestIdRef = useRef(0);
+
+  const clearOnboarding = useCallback(() => {
+    if (onboardingStorageKey === null) return;
+    localStorage.removeItem(onboardingStorageKey);
+    setOnboardingPending(false);
+  }, [onboardingStorageKey]);
 
   const fetchDailyLog = useCallback((dateStr, signal) => {
     const requestId = ++dailyLogRequestIdRef.current;
@@ -203,6 +218,7 @@ export default function DailyTrackerPage() {
       });
       setDailyLog(data.daily_log);
       refreshTrackerData();
+      clearOnboarding();
       return true;
     } catch (err) {
       setError(err.response?.data?.message || 'Gagal menambahkan rekomendasi makanan.');
@@ -302,6 +318,41 @@ export default function DailyTrackerPage() {
         >
           {error}
         </div>
+      )}
+
+      {onboardingPending && (
+        <section
+          aria-labelledby="first-food-heading"
+          className="nb-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <h2 id="first-food-heading" className="text-sm font-semibold text-[#09090B]">
+              Mulai dengan mencatat makanan pertama
+            </h2>
+            <p className="mt-1 text-xs text-[#52525B]">
+              Pilih makanan dan porsinya. Catatan ini membantu melihat biaya dan asupan harian.
+            </p>
+          </div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={clearOnboarding}
+              className="nb-btn-secondary w-full sm:w-auto"
+            >
+              Lewati
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalMealName('Sarapan');
+                setModalOpen(true);
+              }}
+              className="nb-btn-primary w-full sm:w-auto"
+            >
+              Catat makanan
+            </button>
+          </div>
+        </section>
       )}
 
       <WeeklyProteinSummaryCard
@@ -575,6 +626,7 @@ export default function DailyTrackerPage() {
           onSuccess={(updatedLog) => {
             setDailyLog(updatedLog);
             refreshTrackerData();
+            clearOnboarding();
           }}
         />
       )}

@@ -57,7 +57,7 @@ export default function SmartAdvisorCard({ date, refreshTrigger, onQuickAdd }) {
         <h2 className="text-[11px] font-mono-num font-semibold uppercase tracking-widest text-[#09090B]">
           SARAN MAKANAN
         </h2>
-        <span className="text-[10px] font-mono-num text-[#71717A]">SARAN MAKANAN</span>
+        <span className="text-[10px] font-mono-num text-[#71717A]">Top 3 hemat</span>
       </div>
 
       <div className="p-3.5 space-y-3">
