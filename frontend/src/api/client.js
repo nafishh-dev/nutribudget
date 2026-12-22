@@ -2,6 +2,8 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'nutribudget_token';
 
+const PUBLIC_PATHS = ['/', '/welcome', '/login', '/register'];
+
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 
 if (import.meta.env.PROD && !configuredApiBaseUrl) {
@@ -60,7 +62,8 @@ api.interceptors.response.use(
 
     if (status === 401) {
       localStorage.removeItem(TOKEN_KEY);
-      if (window.location.pathname !== '/login') {
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      if (!PUBLIC_PATHS.includes(currentPath)) {
         window.location.replace('/login');
       }
       return Promise.reject(error);

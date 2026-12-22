@@ -11,6 +11,7 @@ export function AuthProvider({ children }) {
     const storedToken = localStorage.getItem(TOKEN_KEY);
     if (!storedToken) {
       return Promise.resolve().then(() => {
+        setToken(null);
         setUser(null);
         setLoading(false);
       });

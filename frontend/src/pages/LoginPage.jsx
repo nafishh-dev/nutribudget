@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
@@ -44,14 +44,22 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md border border-[#E4E4E7] bg-white p-6 sm:p-8">
-        <Link to="/" className="inline-flex items-center gap-2.5">
-          <span className="h-7 w-7 rounded-[4px] bg-[#09090B] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
-            NB
-          </span>
-          <span className="font-semibold text-[15px] tracking-tight text-[#09090B]">
-            NutriBudget
-          </span>
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <Link to="/" className="inline-flex items-center gap-2.5 whitespace-nowrap">
+            <span className="h-7 w-7 rounded-[4px] bg-[#09090B] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
+              NB
+            </span>
+            <span className="font-semibold text-[15px] tracking-tight text-[#09090B]">
+              NutriBudget
+            </span>
+          </Link>
+          <Link
+            to="/"
+            className="text-xs text-[#52525B] hover:text-[#09090B] transition-colors whitespace-nowrap"
+          >
+            ← Kembali ke beranda
+          </Link>
+        </div>
 
         <div className="mt-8">
           <h1 className="text-xl font-semibold text-[#09090B]">Masuk ke akun</h1>

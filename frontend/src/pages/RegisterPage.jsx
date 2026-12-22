@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Lock, Mail, User } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
@@ -51,13 +51,21 @@ export default function RegisterPage() {
         {/* Left Editorial Context Pane */}
         <div className="md:col-span-5 bg-[#F4F4F5]/70 border-b md:border-b-0 md:border-r border-[#E4E4E7] p-6 sm:p-8 flex flex-col justify-between gap-8">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="h-7 w-7 rounded-[4px] bg-[#09090B] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
-                NB
-              </span>
-              <span className="font-semibold text-[15px] tracking-tight text-[#09090B]">
-                NutriBudget
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <Link to="/" className="inline-flex items-center gap-2.5 whitespace-nowrap">
+                <span className="h-7 w-7 rounded-[4px] bg-[#09090B] text-white flex items-center justify-center font-mono-num font-semibold text-xs">
+                  NB
+                </span>
+                <span className="font-semibold text-[15px] tracking-tight text-[#09090B]">
+                  NutriBudget
+                </span>
+              </Link>
+              <Link
+                to="/"
+                className="text-xs text-[#52525B] hover:text-[#09090B] transition-colors whitespace-nowrap"
+              >
+                ← Kembali ke beranda
+              </Link>
             </div>
 
             <h1 className="mt-8 text-2xl font-semibold tracking-tight text-[#09090B] leading-snug">

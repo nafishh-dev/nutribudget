@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/useAuth';
 
 const EXAMPLE_FOODS = [
   { name: 'Dada ayam', portion: '100 g', calories: '165 kkal', protein: '31 g', cost: 'Rp 4.500' },
@@ -9,6 +10,8 @@ const EXAMPLE_FOODS = [
 const DAILY_STEPS = ['Catat makanan', 'Lihat sisa asupan', 'Pantau uang makan'];
 
 export default function LandingPage() {
+  const { user, loading } = useAuth();
+
   return (
     <main className="min-h-screen bg-[#FFFFFF] text-[#09090B]">
       <header className="border-b border-[#E4E4E7]">
@@ -19,12 +22,22 @@ export default function LandingPage() {
             </span>
             <span className="text-[15px] font-semibold tracking-tight">NutriBudget</span>
           </Link>
-          <Link
-            to="/login"
-            className="min-h-10 inline-flex items-center px-3 text-sm font-medium text-[#52525B] hover:text-[#09090B]"
-          >
-            Masuk
-          </Link>
+          {!loading &&
+            (user ? (
+              <Link
+                to="/"
+                className="min-h-10 inline-flex items-center px-3 text-sm font-medium text-[#52525B] hover:text-[#09090B]"
+              >
+                Catatan Harian
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="min-h-10 inline-flex items-center px-3 text-sm font-medium text-[#52525B] hover:text-[#09090B]"
+              >
+                Masuk
+              </Link>
+            ))}
         </div>
       </header>
 
@@ -38,31 +51,46 @@ export default function LandingPage() {
             menjaga pengeluaran tetap sesuai anggaran.
           </p>
 
-          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            <Link
-              to="/register"
-              className="nb-btn-primary min-h-11 px-5 text-sm"
-            >
-              Mulai Gratis
-            </Link>
-            <Link
-              to="/login"
-              className="nb-btn-secondary min-h-11 px-5 text-sm"
-            >
-              Masuk
-            </Link>
-            <Link
-              to="/login"
-              state={{ prefillDemo: true }}
-              className="min-h-11 inline-flex items-center justify-center border border-[#E4E4E7] bg-[#FFFFFF] px-4 text-sm font-medium text-[#C2410C] hover:bg-[#FFF7ED]"
-            >
-              Coba Akun Demo
-            </Link>
-          </div>
-          <p className="mt-3 max-w-lg text-xs leading-5 text-[#52525B]">
-            Demo memakai sandbox publik bersama. Aman dicoba tanpa data pribadi; data yang
-            ditambahkan dapat dilihat pengguna lain.
-          </p>
+          {loading ? (
+            <div className="mt-7 min-h-11" aria-hidden="true" />
+          ) : user ? (
+            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              <Link
+                to="/"
+                className="nb-btn-primary min-h-11 px-5 text-sm"
+              >
+                Kembali ke Catatan Harian
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                <Link
+                  to="/register"
+                  className="nb-btn-primary min-h-11 px-5 text-sm"
+                >
+                  Mulai Gratis
+                </Link>
+                <Link
+                  to="/login"
+                  className="nb-btn-secondary min-h-11 px-5 text-sm"
+                >
+                  Masuk
+                </Link>
+                <Link
+                  to="/login"
+                  state={{ prefillDemo: true }}
+                  className="min-h-11 inline-flex items-center justify-center border border-[#E4E4E7] bg-[#FFFFFF] px-4 text-sm font-medium text-[#C2410C] hover:bg-[#FFF7ED]"
+                >
+                  Coba Akun Demo
+                </Link>
+              </div>
+              <p className="mt-3 max-w-lg text-xs leading-5 text-[#52525B]">
+                Demo memakai sandbox publik bersama. Aman dicoba tanpa data pribadi; data yang
+                ditambahkan dapat dilihat pengguna lain.
+              </p>
+            </>
+          )}
 
           <ol className="mt-9 grid grid-cols-1 gap-2 border-t border-[#E4E4E7] pt-5 sm:grid-cols-3 sm:gap-3">
             {DAILY_STEPS.map((step, index) => (
