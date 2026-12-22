@@ -44,6 +44,7 @@ export default function App() {
             <Route path="/" element={<HomeRoute />}>
               <Route index element={<DailyTrackerPage />} />
             </Route>
+            <Route path="/welcome" element={<LandingPage />} />
             <Route
               path="/login"
               element={
