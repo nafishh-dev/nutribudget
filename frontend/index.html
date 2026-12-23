@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f4f0" />
+    <meta name="theme-color" content="#ffffff" />
     <title>NutriBudget — Catatan Makan &amp; Anggaran Harian</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,9 +12,82 @@
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <style>
+      .nb-splash {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #ffffff;
+        padding: 0 24px;
+        font-family: 'Geist', system-ui, -apple-system, sans-serif;
+      }
+      .nb-splash-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 6px;
+        background-color: #09090b;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .nb-splash-name {
+        margin: 12px 0 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        color: #09090b;
+        line-height: 1.4;
+      }
+      .nb-splash-track {
+        margin-top: 16px;
+        width: 140px;
+        height: 2px;
+        border-radius: 9999px;
+        background-color: #e4e4e7;
+        overflow: hidden;
+      }
+      .nb-splash-bar {
+        width: 45%;
+        height: 100%;
+        border-radius: 9999px;
+        background-color: #09090b;
+        animation: nb-loader-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes nb-loader-slide {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(235%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .nb-splash-bar {
+          width: 100%;
+          animation: none;
+          transform: none;
+          opacity: 0.7;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="nb-splash" role="status" aria-live="polite" aria-label="Memuat NutriBudget">
+        <div class="nb-splash-logo" aria-hidden="true">NB</div>
+        <p class="nb-splash-name">NutriBudget</p>
+        <div class="nb-splash-track" aria-hidden="true">
+          <div class="nb-splash-bar"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
