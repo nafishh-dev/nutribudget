@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './components/AppLayout';
+import PageLoader from './components/PageLoader';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { useAuth } from './context/useAuth';
@@ -13,25 +14,13 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const FoodsCatalogPage = lazy(() => import('./pages/FoodsCatalogPage'));
 const TargetPage = lazy(() => import('./pages/SettingsPage'));
 
-function PageLoadingFallback() {
-  return (
-    <div className="flex min-h-[40vh] items-center justify-center bg-white text-sm text-zinc-500">
-      Memuat halaman...
-    </div>
-  );
-}
-
 function HomeRoute() {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) return <PageLoadingFallback />;
+  const { isAuthenticated } = useAuth();
   return isAuthenticated ? <AppLayout /> : <LandingPage />;
 }
 
 function GuestRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) return <PageLoadingFallback />;
+  const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Navigate to="/" replace /> : children;
 }
 
@@ -39,7 +28,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Suspense fallback={<PageLoadingFallback />}>
+        <Suspense fallback={<PageLoader delayMs={0} />}>
           <Routes>
             <Route path="/" element={<HomeRoute />}>
               <Route index element={<DailyTrackerPage />} />
